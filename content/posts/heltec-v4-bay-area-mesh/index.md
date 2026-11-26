@@ -1,0 +1,118 @@
+---
+title: "Getting a Heltec V4 Onto the Bay Area Meshtastic Mesh"
+date: 2026-11-25
+draft: true
+tags: ["meshtastic", "lora", "rf", "esp32", "networking", "hardware", "hardware-in-the-loop", "claude-code"]
+specs:
+  device: "Heltec WiFi LoRa 32 V4 (ESP32-S3, SX1262, 28 dBm front end)"
+  os: "Meshtastic 2.7.22"
+  tools: "Meshtastic Python CLI, meshview.bayme.sh, Claude Code"
+description: "A $27 LoRa board came with Meshtastic already on it and heard almost nothing. Where it sat and what powered it mattered more than any setting."
+---
+
+<!-- DEREK: confirm or rewrite the "why" below. The chat where you picked the board is lost, so this is my guess at it. -->
+
+I put a $27 [Heltec WiFi LoRa 32 V4](https://heltec.org/project/wifi-lora-32-v4/) on the [Bay Area Meshtastic mesh](https://bayme.sh/) the day it arrived. Meshtastic radios pass short text messages to each other over LoRa with no internet or cell network in the loop, and the Bay Area's mesh is big: a few hundred nodes active in any given hour, some of them solar boxes on rooftops and ridges. I wanted a sub-gigahertz radio that does something on its own, not another receiver on the RF bench, and the mesh comes with a test: a check-in every Wednesday at 5 p.m.
+
+## It arrived already running Meshtastic
+
+[Rokland](https://store.rokland.com/) shipped it with Meshtastic 2.7.22 on it. Plugged into the Mac mini it showed up as an Espressif USB serial port, and the console said what it was and why it wasn't transmitting:
+
+```
+INFO  | ??:??:?? 1 S:B:110,2.7.22.96dd647,heltec-v4,meshtastic/firmware
+WARN  | ??:??:?? 32 [NodeInfo] send - lora tx disabled: Region unset
+```
+
+Meshtastic keeps the radio quiet until you set a region. That's a good default on a board rated for 28 dBm: the antenna was on before I set one.
+
+## Settings
+
+The Bay Area mesh publishes [recommended settings](https://bayme.sh/docs/getting-started/recommended-settings/): region US, the Medium Fast preset, the default primary channel (which puts it on slot 45, 913.125 MHz), role Client and a hop limit of 6 for a personal node. Claude set those over USB with the [Meshtastic CLI](https://meshtastic.org/docs/software/python/cli/), plus transmit power 0, which means the most the region allows:
+
+```bash
+meshtastic --port /dev/cu.usbmodem21101 --set lora.region US --set lora.modem_preset MEDIUM_FAST \
+  --set lora.channel_num 0 --set lora.hop_limit 6 --set lora.tx_power 0
+```
+
+The boot log shows what the V4 does with that:
+
+```
+Set radio: region=US, name=MediumFast, config=4, ch=44, power=30
+Requested Tx power: 30 dBm; Device LoRa Tx gain: 7 dB
+Final Tx power: 22 dBm
+```
+
+The SX1262 runs at its 22 dBm maximum and the front end adds the rest.
+
+That was the second try. Claude's first script wrapped the changes in the Python library's begin/commit edit transaction, and nothing stuck: after the reboot the log said `Could not open / read /prefs/config.proto` and the radio was back on LongFast with no region. The CLI writes one config section at a time, and that worked. The name (derek.engineer, short name DRK) and Wi-Fi went on the same way. With Wi-Fi on, Meshtastic turns Bluetooth off; it's one or the other. It joined the network within about 10 seconds of booting.
+
+## 38 minutes of nothing
+
+Then it heard nothing. Not a packet in 38 minutes, and not even a corrupted one: the node's airtime counters count those too, and they stayed at zero.
+
+That wasn't a quiet channel. [meshview](https://meshview.bayme.sh/), the Bay Area mesh's monitor, logs what MQTT gateways around the region hear, and it showed 254 nodes on Medium Fast that hour. Ten were within 2 km of me, and three of those were gateways. None of the gateways had heard my node either.
+
+![The Heltec V4 on my desk on the Mac mini's USB cable. The screen reads derek.engineer (DRK), 0 online, channel utilization 0%, up 36 minutes. The antenna lies flat across the desk with its tip resting on a Raspberry Pi, with crumpled foil underneath.](figs/desk-before.jpg)
+
+That's where it was: antenna flat on the desk, tip resting on a Raspberry Pi, foil underneath. The first packet showed up at 4:21 p.m., right after that photo, and three readable ones came in around 4:44, from nodes up to six hops away.
+
+Along the way I almost soldered something. Next to the antenna connector there are two empty pads marked 868 and 915, and I asked Claude whether I could just bridge one with a blob of solder. Heltec's FAQ answers it: no parts on either pad means "simultaneous support for both 868 MHz and 915 MHz frequency bands." One board covers both.
+
+## The PoE splitter
+
+The plan was to power it from a [UCTRONICS PoE splitter](https://www.amazon.com/dp/B087F4QCTR) (802.3af in, 5V USB-C and gigabit Ethernet out) on the Mac mini's Ethernet line, so the node could hang behind the Mac mini at the window without another power cable. On the splitter, antenna up against the glass, it heard nothing for 25 minutes.
+
+I changed one thing: same spot, same antenna, the splitter's USB-C swapped for the Mac mini's cable. It heard a packet 84 seconds after booting. The splitter's 48V-to-5V converter is the likely culprit. I didn't chase it further; the node runs on plain USB now.
+
+## Three windows
+
+Even on USB, that window wasn't great. Every packet came in at about -80 to -86 dBm whether it came from 2 km away or six hops away, which I read as the receiver mostly hearing noise from the electronics around the Mac mini. So I tried three windows:
+
+| Window | Faces | What it heard |
+|---|---|---|
+| A, behind the Mac mini | the breezeway | about 1 packet a minute, noisy |
+| B, other side of the bedroom | north, the back of the breezeway | about 10 dB quieter, but nothing for 14 minutes after its first minute |
+| C | straight into the backyard | 7.4 readable packets a minute from 22 nodes, through 4 different relays |
+
+Window C is where it lives now. The numbers come from the node's airtime counters and a logger Claude wrote that saves every packet the node passes over its API as a line of JSON. Window C's are from its first three minutes.
+
+## On the monitor
+
+For two hours nothing my node sent showed up on meshview, and I assumed nobody could hear it. Then a traceroute came back. At 6:35 p.m., from window A, it went out through a node called JK | Roof and W6SRR's node on Sunol Ridge to the node I'd aimed it at, and came back through those two plus a third, answered in 11 seconds. JK | Roof heard me at an SNR of -7.75 dB, and meshview logged the traceroute.
+
+Meshtastic also has a setting called OK to MQTT. It's off by default, and per [Meshtastic's docs](https://meshtastic.org/docs/configuration/radio/lora/) turning it on means the user "approves their packets to be uplinked to MQTT." bayme.sh says to turn it on if you want your public messages on meshview and in their Discord, so I did. It wasn't the whole story: with it on, a hello from window A and another from window B never showed up, and the traceroute had shown up with it off. What got messages out was window C.
+
+```mermaid
+flowchart LR
+    N["Heltec V4\nwindow C"] -->|"LoRa\n913.125 MHz"| R["Neighbor relays\nJK Roof and others"]
+    R --> H["W6SRR\nSunol Ridge"]
+    R --> G["MQTT gateways"]
+    H --> G
+    G --> M["meshview.bayme.sh"]
+    G --> D["bayme.sh\nDiscord logger"]
+    N -->|"Wi-Fi\nTCP 4403"| L["Mac mini\nlogger"]
+```
+
+From window C, with OK to MQTT on, the node's own announcement showed up on meshview at 8:15 p.m. At 8:33 it sent "derek.engineer here, new node in San Francisco. Can anyone hear me?" and meshview logged it 18 seconds later. Nobody answered in the next 20 minutes. It's [on meshview](https://meshview.bayme.sh/node/2455033416) now.
+
+<!-- PHOTO: the node at window C, antenna up against the glass, and a close-up of the screen -->
+
+## What's still open
+
+Sending is still spotty. Before window C, one of the seven things the node sent (two check-ins, two hellos, three traceroutes) was confirmed. At window C both traceroutes still failed while the node was hearing 22 other nodes, though its announcement and the hello got out. On paper this board transmits at about 28 dBm, and most common boards top out around 22, so it should be the louder side.
+
+My guess, and it's a guess: the firmware works out which front-end chip a V4 has by reading a pin at boot (Heltec used a GC1109 on V4.2 and a KCT8103L on V4.3), and it only switches the GC1109's amplifier on for transmit if it detected a GC1109. A wrong guess would leave the amplifier in bypass every time it transmits, with receive unaffected, which is what this looks like. Setting transmit power to 25 dBm settles it: the log prints a gain of 11 dB for one chip and 13 dB for the other.
+
+<!-- RESULT: amplifier-chip test (scheduled 2026-11-26) -->
+
+Next:
+
+1. The amplifier-chip test.
+2. Measure the transmit side with the RTL-SDR, next to another node.
+3. Check in to the Bay Area mesh's weekly net on December 2.
+
+<!-- ENDING: the 2026-12-02 #BayMeshNet check-in -->
+
+---
+
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements), read the firmware source for the V4's front-end logic, pulled the nearby nodes and gateways from meshview's API, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message and decided to turn on OK to MQTT. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, and the announcement and the hello reaching meshview. Not tested: whether anyone heard the hello, the front-end detection, battery or solar power, the weekly net.*

@@ -83,14 +83,14 @@ For two hours nothing my node sent showed up on meshview, and I assumed nobody c
 Meshtastic also has a setting called OK to MQTT. It's off by default, and per [Meshtastic's docs](https://meshtastic.org/docs/configuration/radio/lora/) turning it on means the user "approves their packets to be uplinked to MQTT." bayme.sh says to turn it on if you want your public messages on meshview and in their Discord, so I did. It wasn't the whole story: with it on, a hello from window A and another from window B never showed up, and the traceroute had shown up with it off. What got messages out was window C.
 
 ```mermaid
-flowchart LR
-    N["Heltec V4\nwindow C"] -->|"LoRa\n913.125 MHz"| R["Neighbor relays\nJK Roof and others"]
+flowchart TD
+    N["Heltec V4\nwindow C"] -->|"LoRa, 913.125 MHz"| R["Neighbor relays\nJK Roof and others"]
+    N -->|"Wi-Fi"| L["Mac mini logger"]
     R --> H["W6SRR\nSunol Ridge"]
     R --> G["MQTT gateways"]
     H --> G
-    G --> M["meshview.bayme.sh"]
-    G --> D["bayme.sh\nDiscord logger"]
-    N -->|"Wi-Fi\nTCP 4403"| L["Mac mini\nlogger"]
+    G --> M["meshview\nmonitor"]
+    G --> D["Discord\nlogger"]
 ```
 
 From window C, with OK to MQTT on, the node's own announcement showed up on meshview at 8:15 p.m. At 8:33 it sent "derek.engineer here, new node in San Francisco. Can anyone hear me?" and meshview logged it 18 seconds later. Nobody answered in the next 20 minutes. It's [on meshview](https://meshview.bayme.sh/node/2455033416) now.

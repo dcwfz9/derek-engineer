@@ -103,7 +103,9 @@ Sending is still spotty. Before window C, one of the seven things the node sent 
 
 My guess, and it's a guess: the firmware works out which front-end chip a V4 has by reading a pin at boot (Heltec used a GC1109 on V4.2 and a KCT8103L on V4.3), and it only switches the GC1109's amplifier on for transmit if it detected a GC1109. A wrong guess would leave the amplifier in bypass every time it transmits, with receive unaffected, which is what this looks like. Setting transmit power to 25 dBm settles it: the log prints a gain of 11 dB for one chip and 13 dB for the other.
 
-<!-- RESULT: amplifier-chip test (scheduled 2026-11-26) -->
+Claude tried it remotely the next day while I was away, and it couldn't be finished that way. On this firmware, changing the transmit power reboots the node about seven seconds later, and the gain line prints about two seconds into a boot, before Wi-Fi is up, so it never reaches a log Claude can read over the network. It needs one boot on USB.
+
+<!-- RESULT: USB boot-log test, when I'm back -->
 
 Next:
 

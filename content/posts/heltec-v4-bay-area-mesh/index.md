@@ -10,9 +10,7 @@ specs:
 description: "A $27 LoRa board came with Meshtastic already on it and heard almost nothing. Where it sat and what powered it mattered more than any setting."
 ---
 
-<!-- DEREK: confirm or rewrite the "why" below. The chat where you picked the board is lost, so this is my guess at it. -->
-
-I put a $27 [Heltec WiFi LoRa 32 V4](https://heltec.org/project/wifi-lora-32-v4/) on the [Bay Area Meshtastic mesh](https://bayme.sh/) the day it arrived. Meshtastic radios pass short text messages to each other over LoRa with no internet or cell network in the loop, and the Bay Area's mesh is big: a few hundred nodes active in any given hour, some of them solar boxes on rooftops and ridges. I wanted a sub-gigahertz radio that does something on its own, not another receiver on the RF bench, and the mesh comes with a test: a check-in every Wednesday at 5 p.m.
+I put a $27 [Heltec WiFi LoRa 32 V4](https://heltec.org/project/wifi-lora-32-v4/) on the [Bay Area Meshtastic mesh](https://bayme.sh/) the day it arrived. Meshtastic radios pass short text messages to each other over LoRa with no internet or cell network in the loop, and the Bay Area's mesh is big: a few hundred nodes active in any given hour, some of them solar boxes on rooftops and ridges. I wanted a way to send short messages, and eventually reach Home Assistant, when the internet or cell service is down.
 
 ## It arrived already running Meshtastic
 
@@ -95,8 +93,6 @@ flowchart TD
 
 From window C, with OK to MQTT on, the node's own announcement showed up on meshview at 8:15 p.m. At 8:33 it sent "derek.engineer here, new node in San Francisco. Can anyone hear me?" and meshview logged it 18 seconds later. It showed up in the Bay Area mesh's Discord too. Nobody answered in the next 20 minutes. It's [on meshview](https://meshview.bayme.sh/node/2455033416) now.
 
-<!-- PHOTO: the node at window C, antenna up against the glass, and a close-up of the screen -->
-
 ## How far it reaches
 
 Every Meshtastic node relays what it hears. A gateway is a node that also uploads what it hears to the mesh's MQTT server, and meshview records which gateways uploaded each packet and how many relays it took to get there. Over the node's first three days at window C, 69 different gateways uploaded something it sent. None of them heard it directly; every one got it after at least one relay. The farthest were a roof node near Chico, 142 miles (228 km) north, after 3 relays, and a router near King City, 129 miles (208 km) south, after 5.
@@ -122,6 +118,7 @@ Next:
 1. The amplifier-chip test.
 2. Measure the transmit side with the RTL-SDR, next to another node.
 3. Check in to the Bay Area mesh's weekly net on December 2. I'll add how it goes here.
+4. Have Home Assistant answer a direct message sent from a handheld radio.
 
 ---
 

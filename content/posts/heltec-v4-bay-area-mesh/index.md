@@ -50,7 +50,7 @@ That was the second try. Claude's first script wrapped the changes in the Python
 
 Then it heard nothing. Not a packet in 38 minutes, and not even a corrupted one: the node's airtime counters count those too, and they stayed at zero.
 
-That wasn't a quiet channel. [meshview](https://meshview.bayme.sh/), the Bay Area mesh's monitor, logs what MQTT gateways around the region hear, and it showed 254 nodes on Medium Fast that hour. Ten were within 2 km of me, and three of those were gateways. None of the gateways had heard my node either.
+That wasn't a quiet channel. [meshview](https://meshview.bayme.sh/), the Bay Area mesh's monitor, logs what MQTT gateways around the region hear, and it showed 254 nodes on Medium Fast that hour. Ten were within 2 km (a little over a mile) of me, and three of those were gateways. None of the gateways had heard my node either.
 
 ![The Heltec V4 on my desk on the Mac mini's USB cable. The screen reads derek.engineer (DRK), 0 online, channel utilization 0%, up 36 minutes. The antenna lies flat across the desk with its tip resting on a Raspberry Pi, with crumpled foil underneath.](figs/desk-before.jpg)
 
@@ -93,9 +93,19 @@ flowchart TD
     G --> D["Discord\nlogger"]
 ```
 
-From window C, with OK to MQTT on, the node's own announcement showed up on meshview at 8:15 p.m. At 8:33 it sent "derek.engineer here, new node in San Francisco. Can anyone hear me?" and meshview logged it 18 seconds later. Nobody answered in the next 20 minutes. It's [on meshview](https://meshview.bayme.sh/node/2455033416) now.
+From window C, with OK to MQTT on, the node's own announcement showed up on meshview at 8:15 p.m. At 8:33 it sent "derek.engineer here, new node in San Francisco. Can anyone hear me?" and meshview logged it 18 seconds later. It showed up in the Bay Area mesh's Discord too. Nobody answered in the next 20 minutes. It's [on meshview](https://meshview.bayme.sh/node/2455033416) now.
 
 <!-- PHOTO: the node at window C, antenna up against the glass, and a close-up of the screen -->
+
+## How far it reaches
+
+Every Meshtastic node relays what it hears. A gateway is a node that also uploads what it hears to the mesh's MQTT server, and meshview records which gateways uploaded each packet and how many relays it took to get there. Over the node's first three days at window C, 69 different gateways uploaded something it sent. None of them heard it directly; every one got it after at least one relay. The farthest were a roof node near Chico, 142 miles (228 km) north, after 3 relays, and a router near King City, 129 miles (208 km) south, after 5.
+
+![Map of Northern California from Chico down to King City, with a dot for each of the 56 gateways that reported hearing my node and share a location, shaded by how many relays the packet took: dark for 1 to 2, medium for 3 to 4, light for 5 or more. Most sit around the Bay Area. Labeled: Minds Roof near Chico, 142 miles, 3 relays; Sutter Buttes Router, 104 miles, 2 relays; Fremont Peak, 86 miles, 2 relays; Salinas Valley South near King City, 129 miles, 5 relays.](figs/who-heard-me.png)
+
+The hop limit is what stops it. Every packet carries one and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node; Meshtastic allows 7. How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
+
+Listening goes farther. In the same three days the logger heard 818 different nodes, the farthest near Redding, 203 miles (326 km) north, after 3 relays. Seven it hears directly with no relay, at SNRs of +7.75 to +9.5 dB, including a node that, going by its name, sits on Mt. Diablo. The radio only keeps 250 of them in memory; past that the log says "Node database full with 250 nodes" and drops the oldest.
 
 ## What's still open
 
@@ -111,10 +121,8 @@ Next:
 
 1. The amplifier-chip test.
 2. Measure the transmit side with the RTL-SDR, next to another node.
-3. Check in to the Bay Area mesh's weekly net on December 2.
-
-<!-- ENDING: the 2026-12-02 #BayMeshNet check-in -->
+3. Check in to the Bay Area mesh's weekly net on December 2. I'll add how it goes here.
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements), read the firmware source for the V4's front-end logic, pulled the nearby nodes and gateways from meshview's API, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message and decided to turn on OK to MQTT. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, and the announcement and the hello reaching meshview. Not tested: whether anyone heard the hello, the front-end detection, battery or solar power, the weekly net.*
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message and decided to turn on OK to MQTT. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, and three days of gateway reports for the reach. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*

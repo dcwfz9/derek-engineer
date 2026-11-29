@@ -99,7 +99,17 @@ Every Meshtastic node relays what it hears. A gateway is a node that also upload
 
 ![Map of Northern California from Chico down to King City, with a dot for each of the 56 gateways that reported hearing my node and share a location, shaded by how many relays the packet took: dark for 1 to 2, medium for 3 to 4, light for 5 or more. Most sit around the Bay Area. Labeled: Minds Roof near Chico, 142 miles, 3 relays; Sutter Buttes Router, 104 miles, 2 relays; Fremont Peak, 86 miles, 2 relays; Salinas Valley South near King City, 129 miles, 5 relays.](figs/who-heard-me.png)
 
-Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows 7, so I tried 7 for one announcement. It reached 50 gateways, inside the 46 to 55 that announcements at 6 reached after the first night, and none that hadn't already heard me at 6. None of the 50 needed the seventh relay. From here, 6 isn't the limit. How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
+Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows up to 7, so I also tried 7 and 5 and counted the gateways that uploaded each announcement that got out:
+
+| Hop limit | Announcements that got out | Gateways | Farthest |
+|---|---|---|---|
+| 5 | 2 | 34 and 8 | 86 miles (139 km) |
+| 6 | 9 | 46 to 55 | 104 or 142 miles |
+| 7 | 1 | 50 | 142 miles (228 km) |
+
+The 6 row leaves out the first announcement from window C, which reached 20. At 7 it reached no gateway that hadn't already heard me at 6, and none of the 50 needed the seventh relay. At 5, the better of the two reached fewer gateways than any of the nine at 6. So 6 is the right number from here.
+
+How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
 
 Listening goes farther. In the same three days the logger heard 818 different nodes, the farthest near Redding, 203 miles (326 km) north, after 3 relays. Seven it hears directly with no relay, at SNRs of +7.75 to +9.5 dB, including a node that, going by its name, sits on Mt. Diablo. The radio only keeps 250 of them in memory; past that the log says "Node database full with 250 nodes" and drops the oldest.
 
@@ -121,4 +131,4 @@ Next:
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 7 test, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for one test at 7. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, and one announcement at hop limit 7. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 5 and 7 tests, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for the tests at 7 and 5. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, and announcements at hop limits 5 and 7. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*

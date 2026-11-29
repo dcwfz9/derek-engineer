@@ -99,27 +99,26 @@ Every Meshtastic node relays what it hears. A gateway is a node that also upload
 
 ![Map of Northern California from Chico down to King City, with a dot for each of the 56 gateways that reported hearing my node and share a location, shaded by how many relays the packet took: dark for 1 to 2, medium for 3 to 4, light for 5 or more. Most sit around the Bay Area. Labeled: Minds Roof near Chico, 142 miles, 3 relays; Sutter Buttes Router, 104 miles, 2 relays; Fremont Peak, 86 miles, 2 relays; Salinas Valley South near King City, 129 miles, 5 relays.](figs/who-heard-me.png)
 
-The hop limit is what stops it. Every packet carries one and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node; Meshtastic allows 7. How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
+Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows 7, so I tried 7 for one announcement. It reached 50 gateways, inside the 46 to 55 that announcements at 6 reached after the first night, and none that hadn't already heard me at 6. None of the 50 needed the seventh relay. From here, 6 isn't the limit. How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
 
 Listening goes farther. In the same three days the logger heard 818 different nodes, the farthest near Redding, 203 miles (326 km) north, after 3 relays. Seven it hears directly with no relay, at SNRs of +7.75 to +9.5 dB, including a node that, going by its name, sits on Mt. Diablo. The radio only keeps 250 of them in memory; past that the log says "Node database full with 250 nodes" and drops the oldest.
 
 ## What's still open
 
-Sending is still spotty. Before window C, one of the seven things the node sent (two check-ins, two hellos, three traceroutes) was confirmed. At window C both traceroutes still failed while the node was hearing 22 other nodes, though its announcement and the hello got out. On paper this board transmits at about 28 dBm, and most common boards top out around 22, so it should be the louder side.
+Sending is still spotty. Before window C, one of the seven things the node sent (two check-ins, two hellos, three traceroutes) was confirmed. At window C both traceroutes still failed while the node was hearing 22 other nodes, though its announcement and the hello got out. It also announces itself every 3 hours, and from Thursday afternoon to Saturday morning 6 of those 15 announcements reached meshview, each through about 50 gateways. The other 9 reached none. On paper this board transmits at about 28 dBm, and most common boards top out around 22, so it should be the louder side.
 
 My guess, and it's a guess: the firmware works out which front-end chip a V4 has by reading a pin at boot (Heltec used a GC1109 on V4.2 and a KCT8103L on V4.3), and it only switches the GC1109's amplifier on for transmit if it detected a GC1109. A wrong guess would leave the amplifier in bypass every time it transmits, with receive unaffected, which is what this looks like. Setting transmit power to 25 dBm settles it: the log prints a gain of 11 dB for one chip and 13 dB for the other.
 
 Claude tried it remotely the next day while I was away, and it couldn't be finished that way. On this firmware, changing the transmit power reboots the node about seven seconds later, and the gain line prints about two seconds into a boot, before Wi-Fi is up, so it never reaches a log Claude can read over the network. It needs one boot on USB.
 
-<!-- RESULT: USB boot-log test, when I'm back -->
-
 Next:
 
 1. The amplifier-chip test.
 2. Measure the transmit side with the RTL-SDR, next to another node.
-3. Check in to the Bay Area mesh's weekly net on December 2. I'll add how it goes here.
-4. Have Home Assistant answer a direct message sent from a handheld radio.
+3. Have Home Assistant answer a direct message sent from a handheld radio.
+
+<!-- ENDING: the December 2 weekly net -->
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message and decided to turn on OK to MQTT. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, and three days of gateway reports for the reach. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 7 test, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for one test at 7. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, and one announcement at hop limit 7. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*

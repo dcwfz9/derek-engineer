@@ -99,15 +99,15 @@ Every Meshtastic node relays what it hears. A gateway is a node that also upload
 
 ![Map of Northern California from Chico down to King City, with a dot for each of the 56 gateways that reported hearing my node and share a location, shaded by how many relays the packet took: dark for 1 to 2, medium for 3 to 4, light for 5 or more. Most sit around the Bay Area. Labeled: Minds Roof near Chico, 142 miles, 3 relays; Sutter Buttes Router, 104 miles, 2 relays; Fremont Peak, 86 miles, 2 relays; Salinas Valley South near King City, 129 miles, 5 relays.](figs/who-heard-me.png)
 
-Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows up to 7, so I also tried 7 and 5 and counted the gateways that uploaded each announcement that got out:
+Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows up to 7, so I also tried 7 and 5:
 
-| Hop limit | Announcements that got out | Gateways | Farthest |
+| Hop limit | Got out | Gateways each | Farthest |
 |---|---|---|---|
-| 5 | 2 | 34 and 8 | 86 miles (139 km) |
-| 6 | 9 | 46 to 55 | 104 or 142 miles |
-| 7 | 1 | 50 | 142 miles (228 km) |
+| 5 | 2 of 7 | 34 and 8 | 86 miles (139 km) |
+| 6 | 7 of 17 | 49 to 55 | 104 or 142 miles |
+| 7 | 1 of 1 | 50 | 142 miles (228 km) |
 
-The 6 row leaves out the first announcement from window C, which reached 20. At 7 it reached no gateway that hadn't already heard me at 6, and none of the 50 needed the seventh relay. At 5, the better of the two reached fewer gateways than any of the nine at 6. So 6 is the right number from here.
+The node announces itself every 3 hours and when it boots. The 6 row counts Thursday afternoon to Saturday afternoon, 5 ran overnight and 7 for one boot, which is why the counts differ. Whether an announcement gets out at all is the spotty sending further down; the hop limit only matters once a relay has picked it up. What it changes is how far one goes. At 7 it reached no gateway 6 hadn't, and none of the 50 needed the seventh relay. At 5 the better one reached fewer gateways than any at 6. So 6 is the right number from here.
 
 How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
 

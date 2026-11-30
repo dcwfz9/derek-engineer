@@ -99,15 +99,15 @@ Every Meshtastic node relays what it hears. A gateway is a node that also upload
 
 ![Map of Northern California from Chico down to King City, with a dot for each of the 56 gateways that reported hearing my node and share a location, shaded by how many relays the packet took: dark for 1 to 2, medium for 3 to 4, light for 5 or more. Most sit around the Bay Area. Labeled: Minds Roof near Chico, 142 miles, 3 relays; Sutter Buttes Router, 104 miles, 2 relays; Fremont Peak, 86 miles, 2 relays; Salinas Valley South near King City, 129 miles, 5 relays.](figs/who-heard-me.png)
 
-Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic allows up to 7, so I also tried 7 and 5:
+Every packet carries a hop limit, and every relay uses one up. Mine is 6, the Bay Area mesh's number for a personal node. Meshtastic's default is 3, and it allows up to 7. Trying each setting live would compare different nights, a handful of announcements each, on a mesh whose paths change from one packet to the next. The fair comparison is inside the announcements themselves: meshview records how many relays each gateway's copy took, so for the same packet I can count the gateways it had reached by relay 3, 5 or 6. For the seven announcements at 6 that got out between Thursday and Saturday:
 
-| Hop limit | Got out | Gateways each | Farthest |
-|---|---|---|---|
-| 5 | 2 of 7 | 34 and 8 | 86 miles (139 km) |
-| 6 | 7 of 17 | 49 to 55 | 104 or 142 miles |
-| 7 | 1 of 1 | 50 | 142 miles (228 km) |
+| After this many relays | Gateways reached | Reached the Chico roof (142 miles) |
+|---|---|---|
+| 3 | 19 (14 to 37) | 1 of 7 |
+| 5 | 45 (42 to 54) | 1 of 7 |
+| 6 | 52 (49 to 55) | 5 of 7 |
 
-The node announces itself every 3 hours and when it boots. The 6 row counts Thursday afternoon to Saturday afternoon, 5 ran overnight and 7 for one boot, which is why the counts differ. Whether an announcement gets out at all is the spotty sending further down; the hop limit only matters once a relay has picked it up. What it changes is how far one goes. At 7 it reached no gateway 6 hadn't, and none of the 50 needed the seventh relay. At 5 the better one reached fewer gateways than any at 6. So 6 is the right number from here.
+The middle column is the median, with the range in parentheses. A gateway uploads only the first copy it hears, so the 3 and 5 rows may undercount a little. Stopping at 5 would have cost about 7 gateways and, in 4 of the 7, the farthest one. Going to 7 added nothing: the one announcement I sent at 7 reached 50 gateways, and none of them needed the seventh relay. A night at 5 agreed, with its better announcement reaching 34 gateways, but it ran on a different night, so it's a check rather than the comparison. 6 is the right number from here.
 
 How far each relay gets depends on where it sits: the city nodes around me are about a mile apart, while the routers on the Sutter Buttes and Fremont Peak cover tens of miles in one jump. That's how 2 relays got a packet to the Sutter Buttes, 104 miles (168 km) north.
 

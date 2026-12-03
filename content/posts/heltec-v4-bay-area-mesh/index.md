@@ -50,27 +50,25 @@ Then it heard nothing. Not a packet in 38 minutes, and not even a corrupted one:
 
 That wasn't a quiet channel. [meshview](https://meshview.bayme.sh/), the Bay Area mesh's monitor, logs what MQTT gateways around the region hear, and it showed 254 nodes on Medium Fast that hour. Ten were within 2 km (a little over a mile) of me, and three of those were gateways. None of the gateways had heard my node either.
 
-![The Heltec V4 on my desk on the Mac mini's USB cable. The screen reads derek.engineer (DRK), 0 online, channel utilization 0%, up 36 minutes. The antenna lies flat across the desk with its tip resting on a Raspberry Pi, with crumpled foil underneath.](figs/desk-before.jpg)
+At that point the antenna was lying flat on my desk with cables nearby. I moved it closer to the window, and the first packet showed up at 4:21 p.m. Three readable ones came in around 4:44, from nodes up to six hops away.
 
-That's where it was: antenna flat on the desk, tip resting on a Raspberry Pi, foil underneath. The first packet showed up at 4:21 p.m., right after that photo, and three readable ones came in around 4:44, from nodes up to six hops away.
-
-Along the way I almost soldered something. Next to the antenna connector there are two empty pads marked 868 and 915, and I asked Claude whether I could just bridge one with a blob of solder. Heltec's FAQ answers it: no parts on either pad means "simultaneous support for both 868 MHz and 915 MHz frequency bands." One board covers both.
+While I was trying to figure out why it heard nothing, I noticed two empty pads next to the antenna connector marked 868 and 915, and asked Claude whether I should bridge one with a blob of solder to select the band. Heltec's FAQ answers it: no parts on either pad means "simultaneous support for both 868 MHz and 915 MHz frequency bands." One board covers both.
 
 ## The PoE splitter
 
 The plan was to power it from a [UCTRONICS PoE splitter](https://www.amazon.com/dp/B087F4QCTR) (802.3af in, 5V USB-C and gigabit Ethernet out) on the Mac mini's Ethernet line, so the node could hang behind the Mac mini at the window without another power cable. On the splitter, antenna up against the glass, it heard nothing for 25 minutes.
 
-I changed one thing: same spot, same antenna, the splitter's USB-C swapped for the Mac mini's cable. It heard a packet 84 seconds after booting. The splitter's 48V-to-5V converter is the likely culprit. I didn't chase it further; the node runs on plain USB now.
+I changed one thing: same spot, same antenna, the splitter's USB-C swapped for the Mac mini's cable. It heard a packet 84 seconds after booting. The splitter's 48V-to-5V converter is the likely culprit. I didn't chase it further and ran the node on plain USB for the rest of this.
 
 ## Three windows
 
-Even on USB, that window wasn't great. Every packet came in at about -80 to -86 dBm whether it came from 2 km away or six hops away, which I read as the receiver mostly hearing noise from the electronics around the Mac mini. So I tried three windows:
+Even on USB, that window wasn't great. It faces south into the breezeway, and every packet came in at about -80 to -86 dBm whether it came from 2 km away or six hops away, which I read as the receiver mostly hearing noise from the electronics around the Mac mini. So I tried three windows:
 
 | Window | Faces | What it heard |
 |---|---|---|
-| A, behind the Mac mini | the breezeway | about 1 packet a minute, noisy |
-| B, other side of the bedroom | north, the back of the breezeway | about 10 dB quieter, but nothing for 14 minutes after its first minute |
-| C | straight into the backyard | 7.4 readable packets a minute from 22 nodes, through 4 different relays |
+| A, behind the Mac mini | south, into the breezeway | about 1 packet a minute, noisy |
+| B, other side of the bedroom | north, into the back of the breezeway | about 10 dB quieter, but nothing for 14 minutes after its first minute |
+| C | north, straight into the backyard | 7.4 readable packets a minute from 22 nodes, through 4 different relays |
 
 Window C is where it lives now. The numbers come from the node's airtime counters and a logger Claude wrote that saves every packet the node passes over its API as a line of JSON. Window C's are from its first three minutes.
 
@@ -131,7 +129,11 @@ What I didn't get to:
 
 The Bay Area mesh runs a net every Wednesday: you check in from your radio with your node's name, your city and #BayMeshNet. The Discord event says 4 p.m. and the website says 5 to 6, so on December 2 I sent mine at 4:56: "derek.engineer - San Francisco #BayMeshNet". By then the node had started rebooting every 20 to 60 minutes whenever the logger stayed connected, so the logger ran only for the check-in.
 
-Nineteen seconds after sending, the node marked the check-in as failed: it never heard a neighbor repeat it. Six seconds after that, meshview logged it from 43 gateways, the farthest the router on the Sutter Buttes, 104 miles (168 km) north, after 6 relays. So it got out even though the node never heard it repeated. Two more check-ins came in at 5, from Clayton and San Rafael. Nobody replied to mine on the public channel.
+Nineteen seconds after sending, the node marked the check-in as failed: it never heard a neighbor repeat it. Six seconds after that, the first gateway uploaded it to meshview. In all, 44 gateways uploaded it, the farthest the router on the Sutter Buttes, 104 miles (168 km) north, after 6 relays. So it got out even though the node never heard it repeated. Two more check-ins came in at 5, from Clayton and San Rafael. Nobody replied to mine on the public channel.
+
+![Dot plot of the 34 gateways, out of 44, that uploaded the December 2 check-in and share a location. Across: how many relays the check-in took before that gateway heard it, 1 to 6. Up: miles away, 0 to about 100. The gateways that heard it after 1 or 2 relays are all within 3.4 miles. After 5 or 6 relays they range from about 6 to 104 miles. Labeled: Sutter Buttes Router, 104 miles, 6 relays, and PurpleMonkey Home G2, 85 miles, 3 relays.](figs/checkin-gateways.png)
+
+Relays aren't miles. Gateways about 6 miles away heard the check-in only after 5 or 6 relays, while one 85 miles away heard it after 3.
 
 ---
 

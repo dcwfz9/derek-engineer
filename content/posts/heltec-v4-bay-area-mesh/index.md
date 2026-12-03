@@ -121,12 +121,11 @@ My guess, and it's a guess: the firmware works out which front-end chip a V4 has
 
 Claude tried it remotely the next day while I was away, and it couldn't be finished that way. On this firmware, changing the transmit power reboots the node about seven seconds later, and the gain line prints about two seconds into a boot, before Wi-Fi is up, so it never reaches a log Claude can read over the network. It needs one boot on USB.
 
-Next:
+What I didn't get to:
 
 1. The amplifier-chip test.
 2. Measure the transmit side with the RTL-SDR, next to another node.
-3. Find out why the node reboots every 20 to 60 minutes while a program stays connected to it over Wi-Fi.
-4. Have Home Assistant answer a direct message sent from a handheld radio.
+3. Have Home Assistant answer a direct message sent from a handheld radio.
 
 ## The weekly net
 

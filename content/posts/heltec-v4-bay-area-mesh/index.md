@@ -125,10 +125,15 @@ Next:
 
 1. The amplifier-chip test.
 2. Measure the transmit side with the RTL-SDR, next to another node.
-3. Have Home Assistant answer a direct message sent from a handheld radio.
+3. Find out why the node reboots every 20 to 60 minutes while a program stays connected to it over Wi-Fi.
+4. Have Home Assistant answer a direct message sent from a handheld radio.
 
-<!-- ENDING: the December 2 weekly net -->
+## The weekly net
+
+The Bay Area mesh runs a net every Wednesday: you check in from your radio with your node's name, your city and #BayMeshNet. The Discord event says 4 p.m. and the website says 5 to 6, so on December 2 I sent mine at 4:56: "derek.engineer - San Francisco #BayMeshNet". By then the node had started rebooting every 20 to 60 minutes whenever the logger stayed connected, so the logger ran only for the check-in.
+
+Nineteen seconds after sending, the node marked the check-in as failed: it never heard a neighbor repeat it. Six seconds after that, meshview logged it from 43 gateways, the farthest the router on the Sutter Buttes, 104 miles (168 km) north, after 6 relays. So it got out even though the node never heard it repeated. Two more check-ins came in at 5, from Clayton and San Rafael. Nobody replied to mine on the public channel.
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 5 and 7 tests, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for the tests at 7 and 5. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, and announcements at hop limits 5 and 7. Not tested: whether a person read the hello (no reply), the front-end detection, battery or solar power, the weekly net.*
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 5 and 7 tests, tied the reboots to the logger with an overnight test, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for the tests at 7 and 5. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, announcements at hop limits 5 and 7, and the December 2 check-in reaching meshview. Not tested: whether a person read the hello or the check-in (no reply to either), the front-end detection, battery or solar power, and the cause of the reboots.*

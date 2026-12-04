@@ -80,6 +80,7 @@ systems:
       - aperture-mystery-carrier-dc-spike
       - vornado-fan-on-home-assistant
       - aperture-esp32-transmits-at-2-45-ghz
+      - heltec-v4-bay-area-mesh
 
   - id: notes
     name: Software and notes

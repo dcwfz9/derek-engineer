@@ -113,17 +113,24 @@ Listening goes farther. In the same three days the logger heard 818 different no
 
 ## What's still open
 
-Sending is still spotty. Before window C, one of the seven things the node sent (two check-ins, two hellos, three traceroutes) was confirmed. At window C both traceroutes still failed while the node was hearing 22 other nodes, though its announcement and the hello got out. It also announces itself every 3 hours, and from Thursday afternoon to Saturday morning 6 of those 15 announcements reached meshview, each through about 50 gateways. The other 9 reached none. On paper this board transmits at about 28 dBm, and most common boards top out around 22, so it should be the louder side.
+Sending is still spotty. Before window C, one of the seven things the node sent (two check-ins, two hellos, three traceroutes) was confirmed. At window C both traceroutes still failed while the node was hearing 22 other nodes, though its announcement and the hello got out. It also announces itself every 3 hours, and from Thursday afternoon to Saturday morning 6 of those 15 announcements reached meshview, each through about 50 gateways. The other 9 reached none. On paper this board transmits at about 28 dBm, and most common boards top out around 22, so I suspected the amplifier.
 
-My guess, and it's a guess: the firmware works out which front-end chip a V4 has by reading a pin at boot (Heltec used a GC1109 on V4.2 and a KCT8103L on V4.3), and it only switches the GC1109's amplifier on for transmit if it detected a GC1109. A wrong guess would leave the amplifier in bypass every time it transmits, with receive unaffected, which is what this looks like. Setting transmit power to 25 dBm settles it: the log prints a gain of 11 dB for one chip and 13 dB for the other.
+The firmware works out which front-end chip a V4 has by reading a pin at boot (Heltec used a GC1109 on V4.2 and a KCT8103L on V4.3), and it only switches on the amplifier for the chip it detected. A wrong guess would leave the amplifier in bypass every time the node transmits, with receive unaffected, which is what this looked like. With the node on the Mac mini's USB at transmit power 25, the boot log said:
 
-Claude tried it remotely the next day while I was away, and it couldn't be finished that way. On this firmware, changing the transmit power reboots the node about seven seconds later, and the gain line prints about two seconds into a boot, before Wi-Fi is up, so it never reaches a log Claude can read over the network. It needs one boot on USB.
+```
+Requested Tx power: 25 dBm; Device LoRa Tx gain: 13 dB
+Final Tx power: 12 dBm
+```
 
-What I didn't get to:
+13 dB is the KCT8103L's table, and the back of the board reads HTIT-WB32LAF V4.3, so the firmware guessed right.
 
-1. The amplifier-chip test.
-2. Measure the transmit side with the RTL-SDR, next to another node.
-3. Have Home Assistant answer a direct message sent from a handheld radio.
+That still doesn't show the amplifier adds anything, so I pointed an RTL-SDR at another window at the node's channel and switched the node from full power to 25. The firmware's tables say a working amplifier makes that a drop of about 4 dB; bypassed, it would be about 10.
+
+![Dot plot of 46 bursts from the node as heard by an RTL-SDR, level relative to full power against minutes from the switch. Before the switch the bursts sit at 0 dB, within half a dB. After the switch to power 25 they sit at -4.3 dB. A dashed line at -10 dB marks where power 25 would land if the amplifier were bypassed.](figs/transmit-step.png)
+
+It dropped 4.3 dB, steady to a few tenths of a dB across 46 bursts, so the amplifier works. My best guess now is the link: no gateway hears the node directly, so every packet depends on the first relay catching it, and the one time a relay reported hearing it, from window A, the SNR was -7.75 dB, about 5 dB above where LoRa at this preset stops decoding.
+
+What I didn't get to: having Home Assistant answer a direct message sent from a handheld radio.
 
 ## The weekly net
 
@@ -137,4 +144,4 @@ Relays aren't miles. Gateways about 6 miles away heard the check-in only after 5
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, tried the amplifier test remotely, ran the hop limit 5 and 7 tests, traced the reboots to a second copy of the logger on my MacBook, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT and asked for the tests at 7 and 5. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, announcements at hop limits 5 and 7, and the December 2 check-in reaching meshview. Not tested: whether a person read the hello or the check-in (no reply to either), the front-end detection, battery or solar power.*
+*[How this was built](/how-i-work/): Claude Code set the node up over USB with the Meshtastic CLI, wrote the scripts (settings, boot-log capture, the packet logger and its supervisor, the window measurements, the reach map), read the firmware source for the V4's front-end logic, pulled the gateway reports from meshview's API, ran the amplifier tests (the boot log and the SDR step), ran the hop limit 5 and 7 tests, traced the reboots to a second copy of the logger on my MacBook, and ran the traceroutes and sent the messages after I approved each one. I picked the board and the splitter, did the physical setup, called the one-change power test that caught the splitter, chose the windows and moved the node between them, picked the message, decided to turn on OK to MQTT, asked for the tests at 7 and 5, and read the board's label that settled which chip it has. Tested: on the node, reception at three windows, the splitter against USB, one traceroute, the announcement and the hello reaching meshview, three days of gateway reports for the reach, announcements at hop limits 5 and 7, the December 2 check-in reaching meshview, the front-end detection and the amplifier's 4.3 dB step. Not tested: whether a person read the hello or the check-in (no reply to either), the transmitter's absolute power (the SDR isn't calibrated), battery or solar power.*

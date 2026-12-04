@@ -1,7 +1,7 @@
 ---
 title: "Getting a Heltec V4 Onto the Bay Area Meshtastic Mesh"
 date: 2026-12-03
-draft: true
+draft: false
 tags: ["meshtastic", "lora", "rf", "esp32", "networking", "hardware", "hardware-in-the-loop", "claude-code"]
 specs:
   device: "Heltec WiFi LoRa 32 V4 (ESP32-S3, SX1262, 28 dBm front end)"

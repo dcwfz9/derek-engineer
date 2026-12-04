@@ -1,6 +1,6 @@
 ---
 title: "Getting a Heltec V4 Onto the Bay Area Meshtastic Mesh"
-date: 2026-11-25
+date: 2026-12-03
 draft: true
 tags: ["meshtastic", "lora", "rf", "esp32", "networking", "hardware", "hardware-in-the-loop", "claude-code"]
 specs:
@@ -74,7 +74,11 @@ Window C is where it lives now. The numbers come from the node's airtime counter
 
 ## On the monitor
 
-For two hours nothing my node sent showed up on meshview, and I assumed nobody could hear it. Then a traceroute came back. At 6:35 p.m., from window A, it went out through a node called JK | Roof and W6SRR's node on Sunol Ridge to the node I'd aimed it at, and came back through those two plus a third, answered in 11 seconds. JK | Roof heard me at an SNR of -7.75 dB, and meshview logged the traceroute.
+For two hours nothing my node sent showed up on meshview, and I assumed nobody could hear it. Then a traceroute came back. At 6:35 p.m., from window A, it went out through a node called JK | Roof and W6SRR's node on Sunol Ridge to the node I'd aimed it at, and came back through those two plus a third, answered in 11 seconds. meshview logged it, and every hop recorded the SNR it heard the packet at, so the reply is a history of the trip:
+
+![Diagram of a traceroute's round trip, hop by hop, with the SNR each node heard it at. Out: derek.engineer to JK | Roof at -7.75 dB (+4.25 dB from window C on December 3), JK | Roof to W6SRR Sunol Ridge at -12.75 dB, at the limit, and Sunol Ridge to meshveins at -4.5 dB. Back: meshveins to Bismarck Palace G2 at +11 dB, Bismarck Palace to Sunol Ridge at -7.5 dB, Sunol Ridge to JK | Roof at +1 dB, and JK | Roof to derek.engineer at -12.5 dB, at the limit. Medium Fast decodes down to about -12.5 dB.](figs/traceroute.png)
+
+Two hops sat right at the edge of what LoRa decodes at these settings, about -12.5 dB: JK | Roof to the router on Sunol Ridge on the way out, and my node hearing JK | Roof on the way back. On December 3, from window C, JK | Roof heard a traceroute from me at +4.25 dB, 12 dB better than from window A.
 
 Meshtastic also has a setting called OK to MQTT. It's off by default, and per [Meshtastic's docs](https://meshtastic.org/docs/configuration/radio/lora/) turning it on means the user "approves their packets to be uplinked to MQTT." bayme.sh says to turn it on if you want your public messages on meshview and in their Discord, so I did. It wasn't the whole story: with it on, a hello from window A and another from window B never showed up, and the traceroute had shown up with it off. What got messages out was window C.
 
@@ -128,7 +132,7 @@ That still doesn't show the amplifier adds anything, so I pointed an RTL-SDR at 
 
 ![Dot plot of 46 bursts from the node as heard by an RTL-SDR, level relative to full power against minutes from the switch. Before the switch the bursts sit at 0 dB, within half a dB. After the switch to power 25 they sit at -4.3 dB. A dashed line at -10 dB marks where power 25 would land if the amplifier were bypassed.](figs/transmit-step.png)
 
-It dropped 4.3 dB, steady to a few tenths of a dB across 46 bursts, so the amplifier works. My best guess now is the link: no gateway hears the node directly, so every packet depends on the first relay catching it, and the one time a relay reported hearing it, from window A, the SNR was -7.75 dB, about 5 dB above where LoRa at this preset stops decoding.
+It dropped 4.3 dB, steady to a few tenths of a dB across 46 bursts, so the amplifier works. From window C the first hop looked healthy too: JK | Roof heard the December 3 traceroute at +4.25 dB, nearly 17 dB above the limit. So why some announcements never reach a gateway is still open.
 
 What I didn't get to: having Home Assistant answer a direct message sent from a handheld radio.
 

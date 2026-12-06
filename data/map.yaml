@@ -40,6 +40,7 @@ systems:
       - eero-home-assistant-fork
       - ikea-vindriktning-esp8266
       - making-the-ultra-4-worth-wearing
+      - turntable-pi-part-2
 
   - id: tv
     name: TV corner

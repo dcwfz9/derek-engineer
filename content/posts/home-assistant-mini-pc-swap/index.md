@@ -26,10 +26,12 @@ Prices are from the week I bought, before tax. Power per year assumes $0.39/kWh,
 | CPU | i7-2700K, 4 cores / 8 threads | Intel N150, 4 cores | Rockchip RK3566 | BCM2712 | 8th gen i7, 6 cores |
 | RAM | 8 GB DDR3 | 16 GB DDR4 | 4 GB | 8 GB | 16 GB |
 | Storage | 500 GB HDD (2011) | 512 GB SSD | 32 GB eMMC | NVMe via HAT | 512 GB SSD |
-| Idle power | 28.3 W (measured) | 8.6 W (measured) | 1.7 W (spec) | ~3.5 W | ~9 W |
+| Idle power | 28.3 W (measured) | 8.6 W (measured) | 1.7 W (spec, nothing plugged in) | ~3.5 W | ~9 W |
 | Price | $0 | $215 offer + $15 shipping + $10 adapter | $199 | ~$255 | ~$220 |
 
-The Green was the cheapest to run, but it's no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. And 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, and I already have one, but I have other plans for it.
+The Green looks cheapest to run, though Nabu Casa's 1.7 W is with nothing plugged in, and I'd have at least two USB radios on it. It's also no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. And 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, and I already have one, but I have other plans for it.
+
+What decided it was room to grow. I keep adding things to Home Assistant, and I want to keep tinkering without hitting a wall. The last few watts matter less to me than that, and after how easy this migration turned out to be, I'm not afraid to replace the box again in a couple of years.
 
 A used Beelink was listed on eBay at $240. I offered $215, about what a Green costs, for four times the memory, and it was accepted. Shipping ($15) and tax ($18.54) took it to $248.54, plus $10 later for the power adapter it didn't come with.
 

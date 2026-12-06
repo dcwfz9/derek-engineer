@@ -3,6 +3,7 @@ title: "A Spare Pi 3 That Listens to My Turntable"
 date: 2026-10-26
 draft: false
 tags: ["raspberry-pi", "home-assistant", "python", "home-lab", "claude-code", "hardware-in-the-loop"]
+series: ["Turntable Pi"]
 specs:
   device: "Audio-Technica AT-LP120XUSB, a Raspberry Pi 3, Edifier R1280T speakers"
   tools: "Python, ALSA, MQTT, Home Assistant, ShazamIO, Claude Code"
@@ -39,7 +40,7 @@ What it does now:
 2. Names each song, shows it on a now-playing card with the cover art, and keeps a log of every song played.
 3. Pushes "Side's over. Lift the arm." to my phone when a side ends, then reminds me at 5, 15 and 30 minutes if the stylus is still in the groove.
 4. After 8 PM, a record starting turns off the ceiling lights in the living room and kitchen and pauses the motion-triggered lamps, so their timer doesn't switch them off while I sit still. The lamps go back to normal 15 minutes after the record stops.
-5. Uses the Pi's own two LEDs as a status light, so I can tell what it thinks from across the room: green blips when idle, stays on while a record plays and blinks fast in the end groove; red means something's wrong (no audio from the deck, no connection to Home Assistant, or the listener isn't running). On this Pi the green one lit when the software switched it off; the kernel's driver says it shouldn't, so the flip is in the board or its firmware, and the device tree has a setting for exactly that (`act_led_activelow`).
+5. Uses the Pi's own two LEDs as a status light, so I can tell what it thinks from across the room: green blips when idle, stays on while a record plays and blinks fast in the end groove; red means something's wrong (no audio from the deck, no connection to Home Assistant, or the listener isn't running).
 
 ![Two screenshots of the Home Assistant dashboard on my phone. Left, while a record plays: an On the turntable card with the album cover, song title, artist, album and year. Right, afterward: the Turntable section with the state (idle), stylus hours (8.16 h) and a Played list of songs with the time each was named.](figs/on-my-phone.png)
 
@@ -146,7 +147,7 @@ October 26, the same night:
 - A match from a different artist mid-side gets a second look before it's shown (the "Swift Pulse" story above).
 - The next lookup is timed from the song's length instead of every 2 minutes, so short interludes and songs that run together show up about 15 seconds in. Not run on a full side yet.
 - After a Wi-Fi blip it reconnects to Home Assistant in about 20 seconds instead of 90.
-- The green LED's polarity is set in config.txt instead of in the listener's code.
+- The green LED's polarity is set in config.txt instead of in the listener's code. (Undone on October 29: the LED was never wired backwards.)
 
 ## Future work
 

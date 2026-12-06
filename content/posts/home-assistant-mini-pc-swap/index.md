@@ -26,7 +26,7 @@ Prices are from the week I bought, before tax. Power per year assumes $0.39/kWh,
 | CPU | i7-2700K, 4 cores / 8 threads | Intel N150, 4 cores | Rockchip RK3566 | BCM2712 | 8th gen i7, 6 cores |
 | RAM | 8 GB DDR3 | 16 GB DDR4 | 4 GB | 8 GB | 16 GB |
 | Storage | 500 GB HDD (2011) | 512 GB SSD | 32 GB eMMC | NVMe via HAT | 512 GB SSD |
-| Idle power | 28.3 W (measured) | 8.6 W (measured) | 1.7 W (spec, nothing plugged in) | ~3.5 W | ~9 W |
+| Idle power | 28.3 W with 3 USB radios (measured) | 7.9 W bare, 8.6 W with 3 USB radios (measured) | 1.7 W (spec, nothing plugged in) | ~3.5 W | ~9 W |
 | Price | $0 | $215 offer + $15 shipping + $10 adapter | $199 | ~$255 | ~$220 |
 
 The Green looks cheapest to run, though Nabu Casa's 1.7 W is with nothing plugged in, and I'd have at least two USB radios on it. It's also no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. And 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, and I already have one, but I have other plans for it.
@@ -94,7 +94,9 @@ flowchart TD
 
 ![Hourly average power from the Kasa strip: a flat line at about 28 W from Nov 30 to the swap on Dec 5, then a flat line at about 8.6 W for the Beelink. A dashed line marks the swap.](figs/power.png)
 
-The idle numbers are hourly averages from the strip: 28.3 W over 110 hours for the old box, and 8.4 to 8.7 W every hour so far for the Beelink, with the 5 AM backup barely showing. Flat out, the Beelink draws about what the old box drew doing nothing.
+The idle numbers are hourly averages from the strip: 28.3 W over 110 hours for the old box, and 8.4 to 8.7 W every hour so far for the Beelink, with the 5 AM backup barely showing.
+
+To compare fairly with the spec numbers for the other boxes, I pulled the radios one at a time, 10 minutes each, while the strip logged. The bare Beelink idles at 7.9 W. Zigbee and Thread were worth about 0.1 W each and the Bluetooth dongle about 0.2 W, so the radios add roughly 0.4 W together. Pulling the Thread stick also crashed the Thread app, which didn't restart when the stick went back in, so my IKEA Thread bulbs stayed offline until it was started by hand. Flat out, the Beelink draws about what the old box drew doing nothing.
 
 I don't expect to notice much day to day: lights and automations wait on the Zigbee radio, not the CPU. History graphs and the logbook should load faster with the database on an SSD, though I haven't timed them, and the 2011 drive is out of the loop. With 16 GB and about 3 GB in use, I bumped history from the default 10 days to 90.
 

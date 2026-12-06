@@ -61,7 +61,7 @@ A used Beelink was listed on eBay at $240. I offered $215, about what a Green co
    ```
 
 6. **Backup and restore.** A full backup on the old box took 16 seconds (369 MB). Claude Code uploaded it to the new box through the onboarding API and started the restore. Home Assistant was back up about 2.5 minutes later with all 12 apps.
-7. **DNS lives on this box.** AdGuard on the Home Assistant box is the whole house's DNS, so the old box kept running AdGuard while the new one set up and restored. Then the old box shut down and the new one took its address. AdGuard apparently held on to the temporary address and needed a restart before it answered on the old one. The house had no DNS for about 2 minutes.
+7. **DNS lives on this box.** AdGuard on the Home Assistant box is the whole house's DNS, so the old box kept running AdGuard while the new one set up and restored. Then the old box shut down and the new one took its address. AdGuard apparently held on to the temporary address and needed a restart before it answered on the old one. The house had no DNS for about 2 minutes. That outage is why a second AdGuard now runs on my Raspberry Pi 5 with the same block lists, set as the eero's secondary DNS, so the house keeps DNS whenever Home Assistant restarts.
 
 ## What broke: the Zigbee network
 
@@ -106,4 +106,4 @@ The strip moves under the TV stand next, to see what else in the house is on all
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code wrote the benchmark and power poller, made both USB sticks, wrote the install script, ran the backup, restore and IP cutover over SSH and the Home Assistant API, and fixed the Zigbee network. I picked the box and made the offer, opened it and found the loose screw, set the BIOS, ran the install on the Beelink, moved the radios and power, and decided each step. Tested: both boxes on the same power strip and benchmark, the restore, the Zigbee recovery. Not tested: whether the Beelink powers itself back on after an outage (the BIOS setting may not have saved), and the week-long average, which comes from the strip's report on Dec 8.*
+*[How this was built](/how-i-work/): Claude Code wrote the benchmark and power poller, made both USB sticks, wrote the install script, ran the backup, restore and IP cutover over SSH and the Home Assistant API, fixed the Zigbee network, and set up the backup DNS on the Pi. I picked the box and made the offer, opened it and found the loose screw, set the BIOS, ran the install on the Beelink, moved the radios and power, and decided each step. Tested: both boxes on the same power strip and benchmark, the restore, the Zigbee recovery. Not tested: whether the Beelink powers itself back on after an outage (the BIOS setting may not have saved), and the week-long average, which comes from the strip's report on Dec 8.*

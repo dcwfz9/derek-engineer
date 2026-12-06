@@ -11,11 +11,11 @@ description: "I replaced the 2011 desktop that ran Home Assistant with a used $2
 
 Home Assistant ran on a desktop I built in 2011. It now runs on a used mini PC that idles at a third of the power and is faster at everything I measured.
 
-The old box: an i7-2700K, 8 GB of DDR3 and a 500 GB, 5400 rpm hard drive, all from 2011. It drew about 28 W around the clock, which is roughly $96 a year at PG&E rates, and it booted from a 15-year-old drive. I wanted lower power, an SSD, and enough headroom for things like local voice later.
+The old box: an i7-2700K, 8 GB of DDR3 and a 500 GB, 5400 rpm hard drive, all from 2011. It drew about 28 W around the clock, which is roughly $97 a year at PG&E rates, and it booted from a 15-year-old drive. I wanted lower power, an SSD, and enough headroom for things like local voice later.
 
 ## Measuring the old box first
 
-I put the old box on outlet 6 of a [Kasa HS300](https://www.home-assistant.io/integrations/tplink/) power strip, which meters each outlet, and let Home Assistant log it for a few days. It averaged 28.2 W. Claude Code wrote a small benchmark (pure-Python loops, SHA-256, a disk write with fsync, then one core and all cores busy for 40 seconds each) and a poller that read the strip once a second while it ran. Same script, same strip, on both boxes.
+I put the old box on outlet 6 of a [Kasa HS300](https://www.home-assistant.io/integrations/tplink/) power strip, which meters each outlet, and let Home Assistant log it for the 110 hours before the swap. It averaged 28.3 W. Claude Code wrote a small benchmark (pure-Python loops, SHA-256, a disk write with fsync, then one core and all cores busy for 40 seconds each) and a poller that read the strip once a second while it ran. Same script, same strip, on both boxes.
 
 ## What I looked at
 
@@ -26,30 +26,38 @@ Prices are from the week I bought, delivered to San Francisco with tax. Power pe
 | CPU | i7-2700K, 4 cores / 8 threads | Intel N150, 4 cores | Rockchip RK3566 | BCM2712 | 8th gen i7, 6 cores |
 | RAM | 8 GB DDR3 | 16 GB DDR4 | 4 GB | 8 GB | 16 GB |
 | Storage | 500 GB HDD (2011) | 512 GB SSD | 32 GB eMMC | NVMe via HAT | 512 GB SSD |
-| Idle power | 28.2 W (measured) | 8.6 W (measured) | 1.7 W (spec) | ~3.5 W | ~9 W |
-| Price | $0 | $248.54 + ~$10 adapter | ~$216 | ~$277 | ~$239 |
+| Idle power | 28.3 W (measured) | 8.6 W (measured) | 1.7 W (spec) | ~3.5 W | ~9 W |
+| Price | $0 | $248.54 + $10 adapter | ~$216 | ~$277 | ~$239 |
 
-The Green was the cheapest to run, but 4 GB is the problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, but my Pi 5 already runs the SDR doorbell receiver. I offered $215 on a used Beelink on eBay and it was accepted.
+The Green was the cheapest to run, but it's no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. That's within about $40 of what I paid, for a quarter of the memory, and 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, but my Pi 5 already runs the SDR doorbell receiver. I offered $215 on a used Beelink on eBay and it was accepted.
 
 ## Swap day
 
-1. **No power adapter.** The listing said so in the seller notes. I missed it. It's 12 V on a 5.5 mm barrel, so I got into the BIOS on a 12 V 1 A adapter I had lying around, then borrowed my turntable's 12 V 3 A adapter until the right one arrived.
-2. **Something rattled.** I opened it up and found a black screw loose on the board, most likely the mounting screw from the empty hole next to the DC jack. Everything else (16 GB of RAM, the SSD, the Wi-Fi card) looked right.
-3. **Install media without a password prompt.** Flashing a stick on the Mac needs my admin password, so Claude Code copied the ISO's files onto a stick that was already FAT32 instead. Ubuntu 26.04's largest file is 3.4 GB, under FAT32's 4 GB limit, and all 948 files matched Ubuntu's checksums when read back off the stick. The Home Assistant OS image went on a second stick.
-4. **No Disks app.** The plan was to restore the image onto the internal SSD with Ubuntu's Disks app. The 26.04 live session doesn't have it, and typing a long `dd` line on my tiny keyboard wasn't happening, so Claude Code put a script on the old Home Assistant box's web folder and I ran one short command on the Beelink:
+1. **No power adapter.** The listing said so in the seller notes. I missed it. It's 12 V on a 5.5 mm barrel, so I got into the BIOS on a 12 V 1 A adapter I had lying around, then borrowed my turntable's 12 V 3 A adapter until a $10 one arrived.
+2. **Something rattled.** I opened it up and found a black screw loose on the board. It was the mounting screw from the empty hole next to the DC jack, so it went back in. Everything else (16 GB of RAM, the SSD, the Wi-Fi card) looked right.
+3. **BIOS.** Secure Boot was already off, which Home Assistant OS needs. I set it to power back on after an outage and turned off Wi-Fi, since it's on Ethernet. Neither change stuck: Wi-Fi still showed up later, and it didn't start by itself when I moved its plug. I'll redo both from the Save & Exit menu instead of F4.
 
-```bash
-wget 10.0.4.53:8123/local/h && sudo bash h
-```
+   ![The Beelink's AMI Aptio BIOS main page: BIOS version MINISF003 from March 2025, an Intel N150 with 4 cores and 4 threads, and 16384 MB of memory at 3200 MHz.](figs/bios-main.png)
 
-The script checked that the target was the internal SATA drive, wrote the image, read it back to confirm the SHA-256, and powered off. The core of it:
+   ![The BIOS Security page: Secure Boot disabled and not active, Secure Boot mode Custom.](figs/bios-security.png)
 
-```bash
-xzcat haos_generic-x86-64-18.4.img.xz | dd of=/dev/sda bs=4M conv=fsync status=progress
-```
+   *Both recreated from photos of the screen, with the serial number hidden.*
 
-5. **Backup and restore.** A full backup on the old box took 16 seconds (369 MB). Claude Code uploaded it to the new box through the onboarding API and started the restore. Home Assistant was back up about 2.5 minutes later with all 12 apps.
-6. **DNS lives on this box.** AdGuard on the Home Assistant box is the whole house's DNS, so the old box kept running AdGuard while the new one set up and restored. Then the old box shut down and the new one took its address. AdGuard apparently held on to the temporary address and needed a restart before it answered on the old one. The house had no DNS for about 2 minutes.
+4. **Install media without a password prompt.** Flashing a stick on the Mac needs my admin password, so Claude Code copied the ISO's files onto a stick that was already FAT32 instead. Ubuntu 26.04's largest file is 3.4 GB, under FAT32's 4 GB limit, and all 948 files matched Ubuntu's checksums when read back off the stick. The Home Assistant OS image went on a second stick.
+5. **No Disks app.** The plan was to restore the image onto the internal SSD with Ubuntu's Disks app. The 26.04 live session doesn't have it, and typing a long `dd` line on my tiny keyboard wasn't happening, so Claude Code put a script on the old Home Assistant box's web folder and I ran one short command on the Beelink:
+
+   ```bash
+   wget 10.0.4.53:8123/local/h && sudo bash h
+   ```
+
+   The script checked that the target was the internal SATA drive, wrote the image, read it back to confirm the SHA-256, and powered off. The core of it:
+
+   ```bash
+   xzcat haos_generic-x86-64-18.4.img.xz | dd of=/dev/sda bs=4M conv=fsync status=progress
+   ```
+
+6. **Backup and restore.** A full backup on the old box took 16 seconds (369 MB). Claude Code uploaded it to the new box through the onboarding API and started the restore. Home Assistant was back up about 2.5 minutes later with all 12 apps.
+7. **DNS lives on this box.** AdGuard on the Home Assistant box is the whole house's DNS, so the old box kept running AdGuard while the new one set up and restored. Then the old box shut down and the new one took its address. AdGuard apparently held on to the temporary address and needed a restart before it answered on the old one. The house had no DNS for about 2 minutes.
 
 ## What broke: the Zigbee network
 
@@ -74,17 +82,21 @@ flowchart TD
 | Python, 16 jobs, all cores | 2.73 s | 1.95 s |
 | SHA-256 | 310 MB/s | 2,169 MB/s |
 | Disk write, 512 MB with fsync | 104 MB/s | 438 MB/s |
-| Idle | 28.2 W | 8.6 W |
+| Idle | 28.3 W | 8.6 W |
 | One core busy | 52 W | 21 W |
 | All cores busy | 99 W (115 W peak) | 28 W (29 W peak) |
 | ZHA startup | 18.3 s | 14.2 s |
 | Nightly full backup | 16 s | 13 s |
 
-The idle number is the hourly average from the strip over the first night: 8.4 to 8.7 W every hour, with the 5 AM backup barely showing. Flat out, the Beelink draws about what the old box drew doing nothing.
+![Hourly average power from the Kasa strip: a flat line at about 28 W from Nov 30 to the swap on Dec 5, then a flat line at about 8.6 W for the Beelink. A dashed line marks the swap.](figs/power.png)
+
+The idle numbers are hourly averages from the strip: 28.3 W over 110 hours for the old box, and 8.4 to 8.7 W every hour so far for the Beelink, with the 5 AM backup barely showing. Flat out, the Beelink draws about what the old box drew doing nothing.
 
 I don't expect to notice much day to day: lights and automations wait on the Zigbee radio, not the CPU. History graphs and the logbook should load faster with the database on an SSD, though I haven't timed them, and the 2011 drive is out of the loop. With 16 GB and about 3 GB in use, I bumped history from the default 10 days to 90.
 
-At $0.39/kWh, the Beelink costs about $29 a year to run, which saves about $67 a year. It pays for itself in about 2.7 years if the old box sells whole (~$80), 2.1 years if I part it out (~$115), or about 3.9 years if I keep it.
+At $0.39/kWh, the Beelink costs about $29 a year to run, which saves about $67 a year. With the $10 adapter it pays for itself in about 2.7 years if the old box sells whole (~$80), 2.1 years if I part it out (~$115), or about 3.8 years if I keep it.
+
+The strip moves under the TV stand next, to see what else in the house is on all the time.
 
 ---
 

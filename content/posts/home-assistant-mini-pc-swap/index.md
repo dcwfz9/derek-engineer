@@ -19,7 +19,7 @@ I put the old box on outlet 6 of a [Kasa HS300](https://www.home-assistant.io/in
 
 ## What I looked at
 
-Prices are from the week I bought, delivered to San Francisco with tax. Power per year assumes $0.39/kWh, my estimate of PG&E's yearly average for a load that never turns off. Anything with a ~ is an estimate, not a measurement.
+Prices are from the week I bought, before tax. Power per year assumes $0.39/kWh, my estimate of PG&E's yearly average for a load that never turns off. Anything with a ~ is an estimate, not a measurement.
 
 | | Keep the old box | Beelink Mini S13 Pro (bought, used) | [Home Assistant Green](https://www.home-assistant.io/green/) | Raspberry Pi 5 8 GB + NVMe | Used Dell OptiPlex Micro |
 |---|---|---|---|---|---|
@@ -27,9 +27,11 @@ Prices are from the week I bought, delivered to San Francisco with tax. Power pe
 | RAM | 8 GB DDR3 | 16 GB DDR4 | 4 GB | 8 GB | 16 GB |
 | Storage | 500 GB HDD (2011) | 512 GB SSD | 32 GB eMMC | NVMe via HAT | 512 GB SSD |
 | Idle power | 28.3 W (measured) | 8.6 W (measured) | 1.7 W (spec) | ~3.5 W | ~9 W |
-| Price | $0 | $248.54 + $10 adapter | ~$216 | ~$277 | ~$239 |
+| Price | $0 | $215 offer + $15 shipping + $10 adapter | $199 | ~$255 | ~$220 |
 
-The Green was the cheapest to run, but it's no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. That's within about $40 of what I paid, for a quarter of the memory, and 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, but my Pi 5 already runs the SDR doorbell receiver. I offered $215 on a used Beelink on eBay and it was accepted.
+The Green was the cheapest to run, but it's no longer the cheap option: it launched at $99 in 2023 and lists at $199 now, after two price increases this year blamed on memory costs. And 4 GB is the real problem. Home Assistant and its apps were already using about 2.5 GB in containers, around 3 GB with the OS. Core alone was 1.1 GB, Matter Server 323 MB, Supervisor 238 MB, Tailscale and AdGuard about 145 MB each. That leaves no room for local speech-to-text or ESPHome builds. The Pi 5 was fine on paper, and I already have one, but I have other plans for it.
+
+A used Beelink was listed on eBay at $240. I offered $215, about what a Green costs, for four times the memory, and it was accepted. Shipping ($15) and tax ($18.54) took it to $248.54, plus $10 later for the power adapter it didn't come with.
 
 ## Swap day
 

@@ -11,7 +11,7 @@ description: "I replaced the 2011 desktop that ran Home Assistant with a used $2
 
 Home Assistant ran on a desktop I built in 2011. It now runs on a used mini PC that idles at a third of the power and is faster at everything I measured.
 
-The old box: an i7-2700K, 8 GB of DDR3 and a 500 GB, 5400 rpm hard drive, all from 2011. It drew about 28 W around the clock, which is roughly $97 a year at PG&E rates, and it booted from a 15-year-old drive. I wanted lower power, an SSD, and enough headroom for things like local voice later.
+The old box: an i7-2700K, 8 GB of DDR3 and a 500 GB, 5400 rpm hard drive, all from 2011. It drew about 28 W around the clock, which is roughly $83 a year at what PG&E charges me, and it booted from a 15-year-old drive. I wanted lower power, an SSD, and enough headroom for things like local voice later.
 
 ## Measuring the old box first
 
@@ -19,7 +19,7 @@ I put the old box on outlet 6 of a [Kasa HS300](https://www.home-assistant.io/in
 
 ## What I looked at
 
-Prices are from the week I bought, before tax. Power per year assumes $0.39/kWh, my estimate of PG&E's yearly average for a load that never turns off. Anything with a ~ is an estimate, not a measurement.
+Prices are from the week I bought, before tax. Running costs use $0.335/kWh, what PG&E actually charged me over the last 12 months ($985 for 2,936 kWh, pulled into Home Assistant with the [Opower integration](https://www.home-assistant.io/integrations/opower/)). Anything with a ~ is an estimate, not a measurement.
 
 | | Keep the old box | Beelink Mini S13 Pro (bought, used) | [Home Assistant Green](https://www.home-assistant.io/green/) | Raspberry Pi 5 8 GB + NVMe | Used Dell OptiPlex Micro |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ To compare fairly with the spec numbers for the other boxes, I pulled the radios
 
 I don't expect to notice much day to day: lights and automations wait on the Zigbee radio, not the CPU. History graphs and the logbook should load faster with the database on an SSD, though I haven't timed them, and the 2011 drive is out of the loop. With 16 GB and about 3 GB in use, I bumped history from the default 10 days to 90.
 
-At $0.39/kWh, the Beelink costs about $29 a year to run, which saves about $67 a year. With the $10 adapter it pays for itself in about 2.7 years if the old box sells whole (~$80), 2.1 years if I part it out (~$115), or about 3.8 years if I keep it.
+At $0.335/kWh, the Beelink costs about $25 a year to run, which saves about $58 a year. With the $10 adapter it pays for itself in about 3.1 years if the old box sells whole (~$80), 2.5 years if I part it out (~$115), or about 4.5 years if I keep it.
 
 The strip moves under the TV stand next, to see what else in the house is on all the time.
 

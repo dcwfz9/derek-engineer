@@ -94,9 +94,9 @@ flowchart TD
 | ZHA startup | 18.3 s | 14.2 s |
 | Nightly full backup | 16 s | 13 s |
 
-![Hourly average power from the Kasa strip, 30 hours on each side of the swap: the old box flat at about 28.5 W, then the Beelink flat at about 8.5 W. A dashed line marks the swap at 1:46 PM on Dec 5.](figs/power.png)
+![Hourly average power from the Kasa strip, 49 hours on each side of the swap: the old box flat at about 28.4 W, then the Beelink flat at about 8.5 W. A dashed line marks the swap at 1:46 PM on Dec 5.](figs/power.png)
 
-The chart shows the same number of hours on each side of the swap. Over its whole log the old box averaged 28.3 W across 110 hours, and the Beelink has stayed between 8.3 and 8.7 W every hour so far, with the 5 AM backup barely showing.
+The chart shows the same number of hours on each side of the swap. Over its whole log the old box averaged 28.3 W across 110 hours, and the Beelink stayed between 8.2 and 8.7 W in every one of its first 49 hours, up to the BIOS fix, with the 5 AM backup barely showing.
 
 To compare fairly with the spec numbers for the other boxes, I pulled the radios one at a time, 10 minutes each, while the strip logged. The bare Beelink idles at 7.9 W. Zigbee and Thread were worth about 0.1 W each and the Bluetooth dongle about 0.2 W, so the radios add roughly 0.4 W together. Pulling the Thread stick also crashed the Thread app, which didn't restart when the stick went back in, so my IKEA Thread bulbs stayed offline until it was started by hand. The Bluetooth dongle didn't go back in at all: my two SwitchBot curtains are the only Bluetooth devices, they're in the same room as the box, and the built-in Bluetooth moves them fine. Flat out, the Beelink draws about what the old box drew doing nothing.
 

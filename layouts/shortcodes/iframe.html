@@ -1,0 +1,9 @@
+{{- /* {{< iframe src="/wand/room3d.html" height="640" caption="..." >}}: an interactive page from static/ in a frame,
+       lazy-loaded. Raw HTML in Markdown is off in hugo.toml, so this is the way to embed one (same as video.html). */ -}}
+<figure class="iframe">
+  <iframe src="{{ .Get "src" }}" loading="lazy" title="{{ .Get "title" | default (.Get "caption") }}"
+          style="width:100%;height:{{ .Get "height" | default "600" }}px;border:0;border-radius:8px"></iframe>
+  {{- with .Get "caption" }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>

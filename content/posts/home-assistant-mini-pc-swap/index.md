@@ -39,13 +39,15 @@ A used Beelink was listed on eBay at $240. I offered $215, about what a Green co
 
 1. **No power adapter.** The listing said so in the seller notes. I missed it. It's 12 V on a 5.5 mm barrel, so I got into the BIOS on a 12 V 1 A adapter I had lying around, then borrowed my turntable's 12 V 3 A adapter until a $10 one arrived.
 2. **Something rattled.** I opened it up and found a black screw loose on the board. It was the mounting screw from the empty hole next to the DC jack, so it went back in. Everything else (16 GB of RAM, the SSD, the Wi-Fi card) looked right.
-3. **BIOS.** Secure Boot was already off, which Home Assistant OS needs. I set it to power back on after an outage and turned off Wi-Fi, since it's on Ethernet. Neither change stuck: Wi-Fi still showed up later, and it didn't start by itself when I moved its plug. I'll redo both from the Save & Exit menu instead of F4.
+3. **BIOS.** Secure Boot was already off, which Home Assistant OS needs. I set it to power back on after an outage (State After G3, under Chipset and PCH-IO Configuration) and turned off Wi-Fi (Wi-Fi Core, under Advanced and CNVi Configuration), since it's on Ethernet. Neither change stuck the first time: Wi-Fi still showed up, and the box stayed off when I moved its plug. Two days later, with its own adapter, I set both again and saved with F4, and this time they held. My guess is that I left with Esc the first time, which exits without saving. To check, I pulled the plug and plugged it back in without touching the button: it booted on its own and Home Assistant came back. Home Assistant's network settings now list only the wired port.
 
    ![The Beelink's AMI Aptio BIOS main page: BIOS version MINISF003 from March 2025, an Intel N150 with 4 cores and 4 threads, and 16384 MB of memory at 3200 MHz.](figs/bios-main.png)
 
    ![The BIOS Security page: Secure Boot disabled and not active, Secure Boot mode Custom.](figs/bios-security.png)
 
-   *Both recreated from photos of the screen, with the serial number hidden.*
+   ![The BIOS PCH-IO Configuration page under Chipset: State After G3 set to S0 State, so the box powers back on when power returns after an outage.](figs/bios-pch-io.png)
+
+   *All three recreated from photos of the screen, with the serial number hidden.*
 
 4. **Install media without a password prompt.** Flashing a stick on the Mac needs my admin password, so Claude Code copied the ISO's files onto a stick that was already FAT32 instead. Ubuntu 26.04's largest file is 3.4 GB, under FAT32's 4 GB limit, and all 948 files matched Ubuntu's checksums when read back off the stick. The Home Assistant OS image went on a second stick.
 5. **No Disks app.** The plan was to restore the image onto the internal SSD with Ubuntu's Disks app. The 26.04 live session doesn't have it, and typing a long `dd` line on my tiny keyboard wasn't happening, so Claude Code put a script on the old Home Assistant box's web folder and I ran one short command on the Beelink:
@@ -106,4 +108,4 @@ The strip moves under the TV stand next, to see what else in the house is on all
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code wrote the benchmark and power poller, made both USB sticks, wrote the install script, ran the backup, restore and IP cutover over SSH and the Home Assistant API, fixed the Zigbee network, and set up the backup DNS on the Pi. I picked the box and made the offer, opened it and found the loose screw, set the BIOS, ran the install on the Beelink, moved the radios and power, and decided each step. Tested: both boxes on the same power strip and benchmark, the restore, the Zigbee recovery. Not tested: whether the Beelink powers itself back on after an outage (the BIOS setting may not have saved), and the week-long average, which comes from the strip's report on Dec 8.*
+*[How this was built](/how-i-work/): Claude Code wrote the benchmark and power poller, made both USB sticks, wrote the install script, ran the backup, restore and IP cutover over SSH and the Home Assistant API, fixed the Zigbee network, and set up the backup DNS on the Pi. I picked the box and made the offer, opened it and found the loose screw, set the BIOS, ran the install on the Beelink, moved the radios and power, and decided each step. Tested: both boxes on the same power strip and benchmark, the restore, the Zigbee recovery. Also tested: the Beelink powering itself back on after its plug was pulled. Not tested: the week-long average, which comes from the strip's report on Dec 8.*

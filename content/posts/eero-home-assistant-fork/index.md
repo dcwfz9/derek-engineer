@@ -6,7 +6,7 @@ tags: ["home-assistant", "networking", "python", "claude-code"]
 specs:
   device: "eero mesh, through eero's cloud API"
   os: "Home Assistant 2026.11.1"
-  tools: "eero integration 1.10.0 (my fork), Home Assistant's ping integration, Claude Code"
+  tools: "eero integration 1.11.0 (my fork), Home Assistant's ping integration, Claude Code"
 description: "The eero integration my presence runs on stopped getting releases, with fixes waiting in its pull requests. I forked it, merged them and added a few things."
 ---
 
@@ -84,6 +84,26 @@ The Marketplace won't let one repository take over another's folder ("The eero d
 
 The entities came back with the same IDs, so my automations kept working. Two things didn't come back on their own. Removing the integration also took the eero tracker out of my person, so presence quietly fell back to the phone's GPS, the setup that missed me coming home; Claude Code put it back. And the setup screens logged another deprecation: `show_advanced_options`, which Home Assistant removes in 2027.6. Version 1.9.2 always shows the advanced step instead, and it went in through the Marketplace's own update button, the way anyone else would get it.
 
+## Update, 2026-12-08: PoE power in 1.11.0
+
+I'm hunting for whatever keeps my apartment above 280 W all night, and the eero PoE Gateway knows what each of its PoE ports draws. Claude Code found that in eero's API, and 1.11.0 adds a sensor per powered port, the total, and the gateway's allocated power and budget. Here's what eero reported over a day:
+
+| Port | What's on it | Watts |
+|---|---|---|
+| 8 | eero PoE 7, the wall-mounted radio | 8.5-11.4 |
+| 3 | An old Raspberry Pi | 3.5 |
+| 5 | The HDHomeRun, I think | 3.0 |
+| 6 | The Arduino UNO Q's PoE splitter, I think | 1.2-1.3 |
+| All | Of a 98 W budget | 16-19 |
+
+The Pi was a find: it hasn't been on the network since a power outage in October, so that's 3.5 W for nothing.
+
+The catch is how often eero's cloud updates these numbers: three times in 24 hours. In between they sat still for up to nine hours, and opening the PoE page in the eero app didn't refresh them. The updates came when the Pi was plugged in and when Eco Efficiency switched on at midnight and off at 7 AM, so the gateway seems to report PoE power only when something changes. The sensors tell you what each port draws, not how that changes through the day.
+
+![Step chart of the eero PoE 7's power as eero's cloud reported it, read every 5 minutes from 8:39 AM on December 7 to 8:16 AM on December 8. It holds at 10.3 W for nine hours, rises to 11.4 W at 6 PM when a Pi was plugged into another port, drops to 8.5 W at midnight when Eco Efficiency came on, and rises to 10.1 W at 7 AM when it went off. Nothing changes in between.](figs/poe-port8.png)
+
+*The one trend it caught: the PoE 7 read 8.5 W a minute after eco mode came on and 10.1 W a minute after it went off. One night, two readings.*
+
 ## Future work
 
 - Room-level presence with Bluetooth or mmWave radar, another day.
@@ -91,4 +111,4 @@ The entities came back with the same IDs, so my automations kept working. Two th
 
 ---
 
-*[How this was built](/how-i-work/): Claude Code forked the integration, read and merged the pull requests, wrote the QR code fix, the new-device event, the reservations sensor and the 1.9.1 reservation fix, set up the ping checks and the automations, installed each version on my Home Assistant, and did the Marketplace switch and the 1.9.2 fix. I asked whether we could fix the integration instead of living with it, chose a fork over a rewrite, picked what to add and what to skip (room presence failed my living room test, and I keep Thread on Home Assistant's own radio), insisted on installing it the proper way before publishing, did the setup again myself (the login and the choices), and checked the results in the eero app and on my phone. Tested: on my network with Home Assistant 2026.11.1: presence, the QR codes, reservations (create, delete, rename), the new-device push (a test event, then my new Watch joining), signal and band, the first nightly speed test (the next morning: 970 Mbit/s down, 44 up), the Marketplace install and its updates to 1.9.2 and 1.10.0, with my entity IDs unchanged. Not tested: a real outage.*
+*[How this was built](/how-i-work/): Claude Code forked the integration, read and merged the pull requests, wrote the QR code fix, the new-device event, the reservations sensor and the 1.9.1 reservation fix, set up the ping checks and the automations, installed each version on my Home Assistant, and did the Marketplace switch and the 1.9.2 fix; for 1.11.0 it found the PoE readings in eero's API and wrote the sensors. I asked whether we could fix the integration instead of living with it, chose a fork over a rewrite, picked what to add and what to skip (room presence failed my living room test, and I keep Thread on Home Assistant's own radio), insisted on installing it the proper way before publishing, did the setup again myself (the login and the choices), and checked the results in the eero app and on my phone. Tested: on my network with Home Assistant 2026.11.1: presence, the QR codes, reservations (create, delete, rename), the new-device push (a test event, then my new Watch joining), signal and band, the first nightly speed test (the next morning: 970 Mbit/s down, 44 up), the Marketplace install and its updates to 1.9.2, 1.10.0 and 1.11.0, with my entity IDs unchanged, and the PoE sensors over 24 hours. Not tested: a real outage.*

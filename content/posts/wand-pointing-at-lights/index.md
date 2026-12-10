@@ -45,7 +45,7 @@ Claude calibrated the two cameras without a checkerboard by using my body as the
 
 It then placed each device where the lines from 57 of my pointing holds cross. The lines pass within 7 to 25 centimeters of each device. Depth along the pointing direction is the weakest part: the TV lands about a meter in front of where it actually is.
 
-{{< iframe src="/wand/room3d.html" height="640" title="Wand Room Model" caption="My living room as the two cameras saw it: the devices wand knows, placed where 57 pointing lines cross, with the quiz replayed. Drag to spin. Built from body points only, never pictures." >}}
+{{< iframe src="/wand/room3d.html" height="600" title="Wand Room Model" caption="My living room as the two cameras saw it: the devices wand knows, placed where 57 pointing lines cross, with the quiz replayed. Drag to spin. Built from body points only, never pictures." >}}
 
 Real 3D ended up worse than the taught examples. Casting a line from my arm at each device's 3D position got at best 40 right, 3 wrong and 17 nothing over the 60 quiz trials. My pointing line misses the actual device by a median 8 to 10° (up to 25°), and the taught examples already include that error since they're made of my own pointing.
 

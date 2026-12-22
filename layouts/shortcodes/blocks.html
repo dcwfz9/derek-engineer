@@ -1,0 +1,108 @@
+{{- /*
+  blocks: the site's own block diagram, drawn as SVG when Hugo builds (no JavaScript, no Mermaid). Styles: assets/css/extended/blocks.css.
+  One item per line:
+    box  ID COL ROW  Label | optional sublabel
+    wire|wifi|bt|ir|data  FROM TO [<>]  optional edge label
+  wire = solid, wifi = dashed, bt = dotted blue, ir = red wave, data = thin grey (software); <> = arrowheads on both ends.
+  Boxes sit on a grid (COL, ROW from 0). Three columns fill the 720 px text column at full size, so stay at three or fewer.
+  Edges in the same row or column run straight; others leave the first box vertically and turn once.
+  Label room: horizontal labels sit above the line in a 90 px gap (about 11 characters); vertical ones sit right of the line.
+  A diagram with more columns than rows also renders transposed (rows become columns), and phones get that one.
+  Params: caption, alt (screen reader text; defaults to the caption).
+*/ -}}
+{{- $CW := 240 -}}{{- $RH := 104 -}}{{- $W := 150 -}}{{- $H := 54 -}}
+{{- $hw := div $W 2 -}}{{- $hh := div $H 2 -}}
+{{- $s := newScratch -}}
+{{- $s.Set "maxc" 0 -}}{{- $s.Set "maxr" 0 -}}
+{{- range split .Inner "\n" -}}
+  {{- $line := trim (replaceRE `\s+` " " .) " " -}}
+  {{- if $line -}}
+    {{- $f := split $line " " -}}
+    {{- $k := index $f 0 -}}
+    {{- if and (eq $k "box") (ge (len $f) 5) -}}
+      {{- $parts := split (delimit (after 4 $f) " ") "|" -}}
+      {{- $sub := "" -}}{{- if gt (len $parts) 1 -}}{{- $sub = trim (index $parts 1) " " -}}{{- end -}}
+      {{- $c := int (index $f 2) -}}{{- $r := int (index $f 3) -}}
+      {{- $s.SetInMap "nodes" (index $f 1) (dict "c" $c "r" $r "label" (trim (index $parts 0) " ") "sub" $sub) -}}
+      {{- if gt $c ($s.Get "maxc") -}}{{- $s.Set "maxc" $c -}}{{- end -}}
+      {{- if gt $r ($s.Get "maxr") -}}{{- $s.Set "maxr" $r -}}{{- end -}}
+    {{- else if and (in (slice "wire" "wifi" "bt" "ir" "data") $k) (ge (len $f) 3) -}}
+      {{- $both := and (gt (len $f) 3) (eq (index $f 3) "<>") -}}
+      {{- $s.Add "edges" (slice (dict "k" $k "a" (index $f 1) "b" (index $f 2) "both" $both "label" (delimit (after (cond $both 4 3) $f) " "))) -}}
+      {{- $s.Add "used" (slice $k) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $nodes := $s.Get "nodes" -}}
+{{- $maxc := $s.Get "maxc" -}}{{- $maxr := $s.Get "maxr" -}}
+{{- $variants := cond (gt $maxc $maxr) (slice "wide" "tall") (slice "wide") -}}
+{{- $alt := .Get "alt" | default (.Get "caption") -}}
+{{- $id := printf "blk%d" .Ordinal -}}
+<figure class="blk{{ if gt (len $variants) 1 }} blk-flip{{ end }}">
+{{- range $v := $variants -}}
+{{- $t := eq $v "tall" -}}
+{{- $VW := mul $CW (add 1 (cond $t $maxr $maxc)) -}}{{- $VH := mul $RH (add 1 (cond $t $maxc $maxr)) }}
+<svg class="blk-{{ $v }}" viewBox="0 0 {{ $VW }} {{ $VH }}" style="max-width:{{ $VW }}px" role="img" aria-label="{{ $alt }}">
+<defs>{{ range slice "wire" "wifi" "bt" "ir" "data" }}<marker id="{{ $id }}{{ $v }}-{{ . }}" class="m-{{ . }}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z"/></marker>{{ end }}</defs>
+{{- range $e := $s.Get "edges" -}}
+  {{- $A := index $nodes $e.a -}}{{- $B := index $nodes $e.b -}}
+  {{- if and $A $B -}}
+    {{- $Ac := cond $t $A.r $A.c -}}{{- $Ar := cond $t $A.c $A.r -}}{{- $Bc := cond $t $B.r $B.c -}}{{- $Br := cond $t $B.c $B.r -}}
+    {{- $ax := add (mul $Ac $CW) (div $CW 2) -}}{{- $ay := add (mul $Ar $RH) (div $RH 2) -}}
+    {{- $bx := add (mul $Bc $CW) (div $CW 2) -}}{{- $by := add (mul $Br $RH) (div $RH 2) -}}
+    {{- $d := "" -}}{{- $lx := 0 -}}{{- $ly := 0 -}}{{- $anchor := "middle" -}}
+    {{- if eq $Ar $Br -}}
+      {{- $g := cond (gt $Bc $Ac) 1 -1 -}}
+      {{- $x1 := add $ax (mul $g (add $hw 2)) -}}{{- $x2 := sub $bx (mul $g (add $hw 3)) -}}
+      {{- $d = printf "M%d %d" $x1 $ay -}}
+      {{- if eq $e.k "ir" -}}
+        {{- $d = printf "%s q%d -6 %d 0" $d (mul 4 $g) (mul 8 $g) -}}
+        {{- $n := div (sub (mul $g (sub $x2 $x1)) 16) 8 -}}
+        {{- if gt $n 0 -}}{{- range seq $n -}}{{- $d = printf "%s t%d 0" $d (mul 8 $g) -}}{{- end -}}{{- end -}}
+      {{- end -}}
+      {{- $d = printf "%s H%d" $d $x2 -}}
+      {{- $lx = div (add $x1 $x2) 2 -}}{{- $ly = sub $ay 9 -}}
+    {{- else if eq $Ac $Bc -}}
+      {{- $g := cond (gt $Br $Ar) 1 -1 -}}
+      {{- $y1 := add $ay (mul $g (add $hh 2)) -}}{{- $y2 := sub $by (mul $g (add $hh 3)) -}}
+      {{- $d = printf "M%d %d" $ax $y1 -}}
+      {{- if eq $e.k "ir" -}}
+        {{- $d = printf "%s q-6 %d 0 %d" $d (mul 4 $g) (mul 8 $g) -}}
+        {{- $n := div (sub (mul $g (sub $y2 $y1)) 16) 8 -}}
+        {{- if gt $n 0 -}}{{- range seq $n -}}{{- $d = printf "%s t0 %d" $d (mul 8 $g) -}}{{- end -}}{{- end -}}
+      {{- end -}}
+      {{- $d = printf "%s V%d" $d $y2 -}}
+      {{- $lx = add $ax 10 -}}{{- $ly = add (div (add $y1 $y2) 2) 4 -}}{{- $anchor = "start" -}}
+    {{- else -}}
+      {{- $y1 := add $ay (mul (cond (gt $Br $Ar) 1 -1) (add $hh 2)) -}}{{- $x2 := sub $bx (mul (cond (gt $Bc $Ac) 1 -1) (add $hw 3)) -}}
+      {{- $d = printf "M%d %d V%d H%d" $ax $y1 $by $x2 -}}
+      {{- $lx = div (add $ax $x2) 2 -}}{{- $ly = sub $by 9 -}}
+    {{- end }}
+<path class="e k-{{ $e.k }}" d="{{ $d }}" marker-end="url(#{{ $id }}{{ $v }}-{{ $e.k }})"{{ if $e.both }} marker-start="url(#{{ $id }}{{ $v }}-{{ $e.k }})"{{ end }}/>
+    {{- with $e.label }}<text class="l" x="{{ $lx }}" y="{{ $ly }}" text-anchor="{{ $anchor }}">{{ . }}</text>{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $n := $nodes -}}
+  {{- $cx := add (mul (cond $t $n.r $n.c) $CW) (div $CW 2) -}}{{- $cy := add (mul (cond $t $n.c $n.r) $RH) (div $RH 2) }}
+<rect x="{{ sub $cx $hw }}" y="{{ sub $cy $hh }}" width="{{ $W }}" height="{{ $H }}" rx="2"/>
+  {{- if $n.sub -}}
+<text class="t" x="{{ $cx }}" y="{{ sub $cy 4 }}">{{ $n.label }}</text><text class="s" x="{{ $cx }}" y="{{ add $cy 15 }}">{{ $n.sub }}</text>
+  {{- else -}}
+<text class="t" x="{{ $cx }}" y="{{ add $cy 5 }}">{{ $n.label }}</text>
+  {{- end -}}
+{{- end }}
+</svg>
+{{- end }}
+<figcaption>
+{{- $used := $s.Get "used" | default slice -}}
+{{- $names := dict "wire" "wire" "wifi" "Wi-Fi" "bt" "Bluetooth" "ir" "infrared" "data" "software" -}}
+<span class="blk-key">
+{{- range slice "wire" "wifi" "bt" "ir" "data" -}}
+  {{- if in $used . -}}
+<span><svg viewBox="0 0 28 10" width="28" height="10" aria-hidden="true"><path class="e k-{{ . }}" d="{{ if eq . "ir" }}M1 5q4 -6 8 0t8 0t8 0H27{{ else }}M1 5H27{{ end }}"/></svg>{{ index $names . }}</span>
+  {{- end -}}
+{{- end -}}
+</span>
+{{- with .Get "caption" }}<span class="blk-cap">{{ . | markdownify }}</span>{{ end -}}
+</figcaption>
+</figure>

@@ -41,6 +41,8 @@ systems:
       - ikea-vindriktning-esp8266
       - making-the-ultra-4-worth-wearing
       - turntable-pi-part-2
+      - esp32-ir-blaster-and-bermuda
+      - home-assistant-mini-pc-swap
 
   - id: tv
     name: TV corner

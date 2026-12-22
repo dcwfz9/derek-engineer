@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 256" width="360" height="256" role="img" class="viz-root" aria-label="Memory per option: Home Assistant Green 4 GB, Raspberry Pi 5 8 GB, the old box 8 GB, the mini PC 16 GB, against about 3 GB already in use">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="256" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">Room to grow</text>
+<text class="t2" x="12" y="44">Memory per option. Dashed: what Home</text>
+<text class="t2" x="12" y="60">Assistant was already using, about 3 GB.</text>
+<line x1="76.0" y1="72" x2="76.0" y2="226" stroke="var(--grid)"/><text class="tick" x="76.0" y="242" text-anchor="middle">0 GB</text>
+<line x1="139.5" y1="72" x2="139.5" y2="226" stroke="var(--grid)"/><text class="tick" x="139.5" y="242" text-anchor="middle">4 GB</text>
+<line x1="203.0" y1="72" x2="203.0" y2="226" stroke="var(--grid)"/><text class="tick" x="203.0" y="242" text-anchor="middle">8 GB</text>
+<line x1="266.5" y1="72" x2="266.5" y2="226" stroke="var(--grid)"/><text class="tick" x="266.5" y="242" text-anchor="middle">12 GB</text>
+<line x1="330.0" y1="72" x2="330.0" y2="226" stroke="var(--grid)"/><text class="tick" x="330.0" y="242" text-anchor="middle">16 GB</text>
+<text class="lab" x="68" y="97" text-anchor="end">HA Green</text>
+<rect x="76.0" y="82" width="63.5" height="22" rx="3" fill="var(--b)"/>
+<text class="lab" x="68" y="133" text-anchor="end">Pi 5</text>
+<rect x="76.0" y="118" width="127.0" height="22" rx="3" fill="var(--muted)"/>
+<text class="lab" x="68" y="169" text-anchor="end">Old box</text>
+<rect x="76.0" y="154" width="127.0" height="22" rx="3" fill="var(--muted)"/>
+<text class="lab" x="68" y="205" text-anchor="end">Mini PC</text>
+<rect x="76.0" y="190" width="254.0" height="22" rx="3" fill="var(--a)"/>
+<line x1="123.6" y1="72" x2="123.6" y2="226" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>
+</svg>

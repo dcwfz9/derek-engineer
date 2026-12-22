@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" width="360" height="280" role="img" class="viz-root" aria-label="How many times faster the mini PC was: SHA-256 7.0x, disk write 4.2x, Python one core 1.8x, all cores 1.4x, Zigbee startup 1.3x, nightly backup 1.2x">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="280" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">Faster at every test</text>
+<text class="t2" x="12" y="44">How many times faster the mini PC was.</text>
+<line x1="143.2" y1="64" x2="143.2" y2="250" stroke="var(--grid)"/><text class="tick" x="143.2" y="266" text-anchor="middle">1x</text>
+<line x1="170.4" y1="64" x2="170.4" y2="250" stroke="var(--grid)"/><text class="tick" x="170.4" y="266" text-anchor="middle">2x</text>
+<line x1="224.8" y1="64" x2="224.8" y2="250" stroke="var(--grid)"/><text class="tick" x="224.8" y="266" text-anchor="middle">4x</text>
+<line x1="279.2" y1="64" x2="279.2" y2="250" stroke="var(--grid)"/><text class="tick" x="279.2" y="266" text-anchor="middle">6x</text>
+<text class="lab" x="108" y="86" text-anchor="end">SHA-256</text>
+<rect x="116.0" y="72" width="190.3" height="20" rx="3" fill="var(--a)"/><text class="note" x="311.3" y="86">7.0x</text>
+<text class="lab" x="108" y="116" text-anchor="end">Disk write</text>
+<rect x="116.0" y="102" width="114.6" height="20" rx="3" fill="var(--a)"/><text class="note" x="235.6" y="116">4.2x</text>
+<text class="lab" x="108" y="146" text-anchor="end">Python, 1 core</text>
+<rect x="116.0" y="132" width="48.5" height="20" rx="3" fill="var(--a)"/><text class="note" x="169.5" y="146">1.8x</text>
+<text class="lab" x="108" y="176" text-anchor="end">Python, all cores</text>
+<rect x="116.0" y="162" width="38.1" height="20" rx="3" fill="var(--a)"/><text class="note" x="159.1" y="176">1.4x</text>
+<text class="lab" x="108" y="206" text-anchor="end">Zigbee startup</text>
+<rect x="116.0" y="192" width="35.1" height="20" rx="3" fill="var(--a)"/><text class="note" x="156.1" y="206">1.3x</text>
+<text class="lab" x="108" y="236" text-anchor="end">Nightly backup</text>
+<rect x="116.0" y="222" width="33.5" height="20" rx="3" fill="var(--a)"/><text class="note" x="154.5" y="236">1.2x</text>
+</svg>

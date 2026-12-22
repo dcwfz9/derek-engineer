@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR Head Model</title>
+<style>
+/* The IR blaster head in 3D, for the post's iframe shortcode. Geometry and drawing code come from the build page
+   (~/code/ir-blaster/page.template.html); colours follow the blog's light/dark toggle. */
+:root {
+  --bg: #fff; --ink: #1e1e1e; --muted: #6c6c6c; --rule: #d6dad7; --plate: #fbfbfa; --scene: #eef0ed; --copper: #a85a22;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1d1e20; --ink: #e6e9eb; --muted: #a3adb4; --rule: #33393d; --plate: #181c1f; --scene: #2f353a; --copper: #d9844a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #1d1e20; --ink: #e6e9eb; --muted: #a3adb4; --rule: #33393d; --plate: #181c1f; --scene: #2f353a; --copper: #d9844a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; gap: 8px; background: var(--bg); color: var(--ink);
+  font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.toolbar button { font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  background: transparent; border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+/* pan-y: on a phone a vertical swipe still scrolls the post; a sideways drag spins the model */
+.viewer { position: relative; flex: 1; min-height: 0; background: var(--scene); border-radius: 8px; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.viewer:active { cursor: grabbing; }
+.viewer canvas { display: block; width: 100%; height: 100%; }
+.hint { padding: 16px; margin: 0; color: var(--muted); }
+.lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  font: 600 11.5px/1 var(--f-mono); color: var(--ink); background: color-mix(in srgb, var(--plate) 88%, transparent);
+  border: 1px solid var(--rule); padding: 3px 5px; border-radius: 3px; }
+.lbl.j { color: var(--copper); border-color: var(--copper); }
+.lbl.leg { padding: 2px 4px; font-size: 10.5px; }
+.viewer.nolabels .lbl { display: none; }
+</style>
+</head>
+<body>
+<div class="toolbar" role="toolbar" aria-label="Views">
+  <button type="button" id="v-3d" aria-pressed="true">3D</button>
+  <button type="button" id="v-top" aria-pressed="false">Top</button>
+  <button type="button" id="v-side" aria-pressed="false">Side</button>
+  <button type="button" id="v-front" aria-pressed="false">Front</button>
+  <button type="button" id="v-lbl" aria-pressed="true">Labels</button>
+</div>
+<div class="viewer" id="viewer" aria-label="3D model of the IR blaster head; drag to rotate, scroll or pinch to zoom"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Follow the page around this frame: PaperMod always sets data-theme on the post's <html>, and the toggle changes it.
+// Opened on its own (or cross-origin), fall back to the stored choice, else the OS theme.
+const setTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+try { setTheme(localStorage.getItem("pref-theme")); } catch (e) {}
+try {
+  const outer = parent !== window && parent.document.documentElement;
+  if (outer) { const sync = () => setTheme(outer.dataset.theme); sync(); new MutationObserver(sync).observe(outer, { attributes: true, attributeFilter: ["data-theme"] }); }
+} catch (e) {}
+
+/* geometry, mm. x forward (LED beam), y right, z up. Origin: centre leg where it leaves the body. */
+const G = {
+  body: { len: 4.8, R: 2.45, cz: 0.25, zf: 1.4 },
+  legs: {
+    C: [[0,-1.27,0],[-2.0,-1.27,0],[-3.27,-2.54,0],[-7.6,-2.54,0]],
+    B: [[0,0,0],[-14.0,0,0]],
+    E: [[0,1.27,0],[-2.0,1.27,0],[-3.27,2.54,0],[-10.3,2.54,0]]
+  },
+  led: { x0: 5.1, zc: 1.65, flange: [5.1, 6.1, 2.9], body: [6.1, 11.2, 2.5], dome: 2.5 },
+  K: [[5.1,-1.27,1.65],[-0.6,-1.27,1.65],[-1.87,-2.54,1.65],[-3.0,-2.54,1.65],[-4.2,-2.54,0.48],[-7.4,-2.54,0.48]],
+  A: [[5.1,1.27,1.65],[-5.2,1.27,1.65]],
+  R2: { y: 1.27, z: 2.18, x0: -5.5, x1: -11.8, front: -2.0, back: -16.3, bands: ['#c8322b','#c8322b','#111111','#c9a646','#7b4a22'] },
+  R1: { y: 0, z: -0.53, x0: -15.0, x1: -21.3, front: -10.5, back: -26.0, bands: ['#e8c21a','#7a3fb0','#111111','#111111','#7b4a22'] },
+  wires: {
+    VIN:  { c: 'vin',  bare: [[-13.0,1.27,1.63],[-16.5,1.27,1.63]], ins: [[-16.5,1.27,1.63],[-27.0,1.27,1.63],[-30.0,1.0,0.91],[-38,1.0,0.91]] },
+    GPIO: { c: 'gpio', bare: [[-22.5,0,-1.08],[-25.8,0,-1.08]],     ins: [[-25.8,0,-1.08],[-27.5,0,-1.08],[-30.0,0.27,-0.35],[-38,0.27,-0.35]] },
+    GND:  { c: 'gnd',  bare: [[-6.5,2.54,-0.53],[-10.3,2.54,-0.53]], ins: [[-10.3,2.54,-0.53],[-27.0,2.54,-0.53],[-30.0,1.73,-0.35],[-38,1.73,-0.35]] }
+  },
+  joints: [
+    { id: 'J1', x0: -4.4,  x1: -7.4,  y: -2.54, z: 0.24, what: 'LED cathode onto the C leg', how: 'Cathode lies on top of C. Holds the LED. Trim both at 7.6.' },
+    { id: 'J2', x0: -2.0,  x1: -5.2,  y: 1.27,  z: 1.9,  what: 'R2 front lead onto the LED anode', how: 'R2 lead on top of the anode, above the B to E gap.' },
+    { id: 'J6', x0: -7.0,  x1: -10.0, y: 2.54,  z: -0.27, what: 'GND wire to the E leg', how: 'Wire under E. Sleeve 6.2 to 10.8.', shrink: [-6.2, -10.8] },
+    { id: 'J4', x0: -10.5, x1: -14.0, y: 0,     z: -0.27, what: 'R1 front lead to the B leg', how: 'R1 lead under B. Trim B at 14.0.' },
+    { id: 'J3', x0: -13.0, x1: -16.0, y: 1.27,  z: 1.9,  what: '5 V wire to R2 back lead', how: 'Wire under R2 lead. Sleeve 12.5 to 17.0.', shrink: [-12.5, -17.0] },
+    { id: 'J5', x0: -22.5, x1: -25.5, y: 0,     z: -0.8, what: 'GPIO4 wire to R1 back lead', how: 'Wire under R1 lead. Sleeve 22.0 to 26.5.', shrink: [-22.0, -26.5] }
+  ],
+  sleeve: { x0: -30, x1: -38, y: 1.0, z: 0.07, r: 1.75 }
+};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+(function three() {
+  const host = document.getElementById('viewer');
+  if (!window.THREE) { host.innerHTML = '<p class="hint">The 3D view needs WebGL and the three.js script.</p>'; return; }
+  const V = (x, y, z) => new THREE.Vector3(x, z, y);
+  const scene = new THREE.Scene();
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); } catch (e) { host.innerHTML = '<p class="hint">WebGL is off in this browser.</p>'; return; }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  host.appendChild(renderer.domElement);
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.5, 2000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.85));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.75); d1.position.set(30, 60, 40); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0xffffff, 0.35); d2.position.set(-40, 20, -30); scene.add(d2);
+  const M = {
+    tin: new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.85, roughness: 0.32 }),
+    solder: new THREE.MeshStandardMaterial({ color: 0xdfe3e7, metalness: 0.95, roughness: 0.18 }),
+    body: new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: 0.55 }),
+    face: new THREE.MeshStandardMaterial({ color: 0x2a2d30, roughness: 0.4 }),
+    led: new THREE.MeshStandardMaterial({ color: 0x9cc6ec, roughness: 0.1, metalness: 0.0, transparent: true, opacity: 0.55 }),
+    res: new THREE.MeshStandardMaterial({ color: 0x3d7dca, roughness: 0.45 }),
+    shrink: new THREE.MeshStandardMaterial({ color: 0x202224, roughness: 0.7, transparent: true, opacity: 0.72 }),
+    vin: new THREE.MeshStandardMaterial({ color: 0xc8322b, roughness: 0.6 }),
+    gpio: new THREE.MeshStandardMaterial({ color: 0xe0a21a, roughness: 0.6 }),
+    gnd: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 })
+  };
+  const UP = new THREE.Vector3(0, 1, 0);
+  function rod(a, b, r, m, seg = 14) {
+    const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), m);
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(UP, d.normalize()); scene.add(mesh); return mesh;
+  }
+  function path(pts, r, m) {
+    const v = pts.map(p => V(...p));
+    for (let i = 0; i < v.length - 1; i++) rod(v[i], v[i + 1], r, m);
+    for (let i = 1; i < v.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), m); s.position.copy(v[i]); scene.add(s); }
+  }
+  // transistor: D-shaped prism along x
+  const b = G.body, w = Math.sqrt(b.R * b.R - (b.zf - b.cz) ** 2), a0 = Math.atan2(b.zf - b.cz, w);
+  const sh = new THREE.Shape(); sh.moveTo(-w, b.zf); sh.lineTo(w, b.zf); sh.absarc(0, b.cz, b.R, a0, Math.PI - a0, true);
+  const tg = new THREE.ExtrudeGeometry(sh, { depth: b.len, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 2, curveSegments: 32 });
+  tg.rotateY(Math.PI / 2); scene.add(new THREE.Mesh(tg, M.body));
+  // legs, LED leads
+  for (const k of ['C', 'B', 'E']) path(G.legs[k], 0.23, M.tin);
+  path(G.K, 0.25, M.tin); path(G.A, 0.25, M.tin);
+  // LED
+  const L = G.led;
+  const axisX = g => { g.rotateZ(-Math.PI / 2); return g; };
+  const fl = new THREE.Mesh(axisX(new THREE.CylinderGeometry(L.flange[2], L.flange[2], L.flange[1] - L.flange[0], 40)), M.led);
+  fl.position.copy(V((L.flange[0] + L.flange[1]) / 2, 0, L.zc)); scene.add(fl);
+  const bd = new THREE.Mesh(axisX(new THREE.CylinderGeometry(L.body[2], L.body[2], L.body[1] - L.body[0], 40, 1, true)), M.led);
+  bd.position.copy(V((L.body[0] + L.body[1]) / 2, 0, L.zc)); scene.add(bd);
+  const dm = new THREE.Mesh(axisX(new THREE.SphereGeometry(L.dome, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), M.led);
+  dm.position.copy(V(L.body[1], 0, L.zc)); scene.add(dm);
+  const flatMark = new THREE.Mesh(new THREE.BoxGeometry(1.02, 2.4, 0.35), M.body); flatMark.position.copy(V(5.6, -2.78, L.zc)); scene.add(flatMark);
+  // die cup inside the LED (cathode side)
+  rod(V(5.4, -1.27, L.zc), V(8.2, -1.27, L.zc), 0.35, M.tin); rod(V(5.4, 1.27, L.zc), V(8.6, 1.27, L.zc), 0.25, M.tin);
+  // resistors
+  const prof = [[0, -3.15], [1.05, -3.15], [1.25, -2.55], [1.25, -1.7], [1.1, -1.25], [1.1, 1.25], [1.25, 1.7], [1.25, 2.55], [1.05, 3.15], [0, 3.15]].map(([r, y]) => new THREE.Vector2(r, y));
+  for (const r of [G.R2, G.R1]) {
+    path([[r.front, r.y, r.z], [r.back, r.y, r.z]], 0.3, M.tin);
+    const g = axisX(new THREE.LatheGeometry(prof, 32)); const m = new THREE.Mesh(g, M.res);
+    const cx = (r.x0 + r.x1) / 2; m.position.copy(V(cx, r.y, r.z)); scene.add(m);
+    r.bands.forEach((col, i) => {
+      const off = [-2.25, -1.55, -0.85, -0.15, 1.9][i];      // from the body's front end toward the back
+      const rr = Math.abs(off) > 1.6 ? 1.27 : 1.12;
+      const bandMesh = new THREE.Mesh(axisX(new THREE.CylinderGeometry(rr, rr, 0.42, 32)), new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.5 }));
+      bandMesh.position.copy(V(cx - off, r.y, r.z)); scene.add(bandMesh);
+    });
+  }
+  // wires
+  for (const wv of Object.values(G.wires)) { path(wv.bare, 0.3, M.tin); path(wv.ins, 0.7, M[wv.c]); }
+  // joints + shrink
+  for (const j of G.joints) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), M.solder);
+    s.scale.set(Math.abs(j.x1 - j.x0) / 2, 0.62, 0.62); s.position.copy(V((j.x0 + j.x1) / 2, j.y, j.z)); scene.add(s);
+    if (j.shrink) rod(V(j.shrink[0], j.y, j.z), V(j.shrink[1], j.y, j.z), 1.05, M.shrink, 24);
+  }
+  const sl = G.sleeve; rod(V(sl.x0, sl.y, sl.z), V(sl.x1, sl.y, sl.z), sl.r, M.shrink, 28);
+
+  // labels
+  const LBL = [
+    // priority order: when two labels would overlap, the later one hides until there's room (zoom in to see them all)
+    ['Q1 BC337-25, flat face up', [2.4, 0, -3.4]], ['LED', [9.5, 0, 4.9]], ['R2 22 Ω', [-8.6, 1.27, 3.9]], ['R1 470 Ω', [-18.1, 0, -2.3]],
+    ['5V', [-36, 1.0, 2.0]], ['GPIO4', [-36, 0.27, -1.6]], ['GND', [-36, 2.6, -1.3]],
+    ['K: short leg, flat side', [3.6, -1.27, 2.7]], ['A: long leg (+)', [3.6, 1.27, 2.7]],
+    ...G.joints.map(j => [j.id, [(j.x0 + j.x1) / 2, j.y, j.z + (j.z > 1 ? 1.6 : -1.3)], 'j']),
+    ['C', [-1.2, -1.6, -0.5], 'leg'], ['B', [-1.2, 0, -0.6], 'leg'], ['E', [-1.2, 1.6, -0.5], 'leg']
+  ].map(([t, p, cls]) => { const e = document.createElement('div'); e.className = 'lbl' + (cls ? ' ' + cls : ''); e.textContent = t; host.appendChild(e); return { e, p: V(...p) }; });
+
+  // camera orbit
+  const target = V(-7.5, 0.8, 0.6);
+  // default view: lengthwise in a wide frame, end-on and from above in a portrait one (a phone) so both ends stay in view
+  const WIDE = { yaw: 0.7, pitch: 0.4, dist: 57 }, TALL = { yaw: 1.2, pitch: 0.75, dist: 56 };
+  let HOME = WIDE, touched = false;
+  let st = { ...HOME }, goal = null;
+  const views = { 'v-3d': null, 'v-top': { yaw: -Math.PI / 2, pitch: 1.565, dist: 58 }, 'v-side': { yaw: 0, pitch: 0.0, dist: 58 }, 'v-front': { yaw: Math.PI / 2, pitch: 0.12, dist: 40 } };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function place() {
+    const cp = Math.cos(st.pitch), off = new THREE.Vector3(st.dist * cp * Math.sin(st.yaw), st.dist * Math.sin(st.pitch), st.dist * cp * Math.cos(st.yaw));
+    cam.position.copy(target).add(off); cam.up.set(0, 1, 0); cam.lookAt(target);
+  }
+  function resize() {
+    const wv = host.clientWidth, hv = host.clientHeight; renderer.setSize(wv, hv, false); cam.aspect = wv / hv; cam.updateProjectionMatrix();
+    if (wv < 560) cam.fov = 40; cam.updateProjectionMatrix();
+    const h = cam.aspect < 1.1 ? TALL : WIDE; if (h !== HOME) { HOME = h; if (!touched) st = { ...h }; }
+    draw();
+  }
+  function setBg() { scene.background = new THREE.Color(css('--scene') || '#eef0ed'); }
+  function draw() {
+    place(); renderer.render(scene, cam);
+    const wv = host.clientWidth, hv = host.clientHeight;
+    const placed = [];
+    for (const l of LBL) { const p = l.p.clone().project(cam);
+      if (p.z > 1) { l.e.style.visibility = 'hidden'; continue; }
+      const x = (p.x * 0.5 + 0.5) * wv, y = (-p.y * 0.5 + 0.5) * hv, w = l.e.offsetWidth, h = l.e.offsetHeight;
+      const r = [x - w / 2 - 2, y - 1.1 * h - 2, x + w / 2 + 2, y - 0.1 * h + 2];
+      const hide = r[0] < 0 || r[1] < 0 || r[2] > wv || r[3] > hv || placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]);
+      if (!hide) placed.push(r);
+      l.e.style.visibility = hide ? 'hidden' : 'visible'; l.e.style.transform = `translate(${x}px, ${y}px) translate(-50%, -110%)`; }
+  }
+  function animate() {
+    if (!goal) return;
+    const k = 0.18; let done = true;
+    for (const key of ['yaw', 'pitch', 'dist']) { const dlt = goal[key] - st[key]; if (Math.abs(dlt) > 0.002) { st[key] += dlt * k; done = false; } else st[key] = goal[key]; }
+    draw(); if (done) goal = null; else requestAnimationFrame(animate);
+  }
+  function go(v) { goal = { ...v }; if (reduce) { st = { ...v }; goal = null; draw(); } else requestAnimationFrame(animate); }
+  // pointer orbit + pinch
+  const pts = new Map(); let lastPinch = 0;
+  const fit = v => v ? { ...v, dist: v.dist * Math.max(1, 1.6 / cam.aspect) } : HOME;   // pull back for top/side/front in a narrow frame
+  host.addEventListener('pointerdown', e => { touched = true; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); goal = null; });
+  host.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { st.yaw -= (e.clientX - prev[0]) * 0.008; st.pitch = Math.max(-1.5, Math.min(1.565, st.pitch + (e.clientY - prev[1]) * 0.008)); }
+    else if (pts.size === 2) { const [p1, p2] = [...pts.values()]; const dd = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+      if (lastPinch) st.dist = Math.max(25, Math.min(220, st.dist * lastPinch / dd)); lastPinch = dd; }
+    clearPressed(); draw();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) lastPinch = 0; };
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  host.addEventListener('wheel', e => { e.preventDefault(); touched = true; st.dist = Math.max(25, Math.min(220, st.dist * Math.exp(e.deltaY * 0.0012))); draw(); }, { passive: false });
+  host.addEventListener('dblclick', () => { pressOnly('v-3d'); go(HOME); });
+  function clearPressed() { for (const id of Object.keys(views)) document.getElementById(id).setAttribute('aria-pressed', 'false'); }
+  function pressOnly(id) { clearPressed(); document.getElementById(id).setAttribute('aria-pressed', 'true'); }
+  for (const [id, v] of Object.entries(views)) document.getElementById(id).addEventListener('click', () => { touched = true; pressOnly(id); go(fit(v)); });
+  document.getElementById('v-lbl').addEventListener('click', e => { const on = host.classList.toggle('nolabels'); e.currentTarget.setAttribute('aria-pressed', on ? 'false' : 'true'); draw(); });
+  new ResizeObserver(resize).observe(host);
+  const retheme = () => { setBg(); draw(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  setBg(); resize();
+})();
+</script>
+</body>
+</html>

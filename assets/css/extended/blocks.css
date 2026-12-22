@@ -1,0 +1,30 @@
+/* Block diagrams from layouts/shortcodes/blocks.html. Ink boxes on the page colour; colour only marks the kind of link
+   (Bluetooth blue, infrared red), and the line pattern carries the same information for anyone who can't see the colour. */
+:root { --blk-bt: #2f6fd6; --blk-ir: #c8322b; --blk-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root[data-theme="dark"] { --blk-bt: #6ea2f0; --blk-ir: #ef6a5f; }
+.md-content figure.blk { margin: 1.75rem 0; }
+.blk svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.blk .blk-tall { display: none; }
+@media (max-width: 640px) { .blk-flip .blk-wide { display: none; } .blk-flip .blk-tall { display: block; } }
+.blk rect { fill: var(--theme); stroke: var(--primary); stroke-width: 1.5; }
+.blk .t, .blk .s { text-anchor: middle; }
+.blk .t { font-size: 15px; font-weight: 600; fill: var(--primary); }
+.blk .s { font-family: var(--blk-mono); font-size: 12px; fill: var(--secondary); }
+.blk .l { font-family: var(--blk-mono); font-size: 12px; fill: var(--secondary); }
+.blk .e { fill: none; stroke-width: 1.6; }
+.blk .k-wire { stroke: var(--primary); }
+.blk .k-wifi { stroke: var(--primary); stroke-dasharray: 6 4; }
+.blk .k-bt { stroke: var(--blk-bt); stroke-width: 2.2; stroke-dasharray: 0.1 4.5; stroke-linecap: round; }
+.blk .k-ir { stroke: var(--blk-ir); }
+.blk .k-data { stroke: var(--secondary); stroke-width: 1.2; }
+.blk .m-wire path, .blk .m-wifi path { fill: var(--primary); }
+.blk .m-bt path { fill: var(--blk-bt); }
+.blk .m-ir path { fill: var(--blk-ir); }
+.blk .m-data path { fill: var(--secondary); }
+.md-content figure.blk > figcaption { margin: 0.6rem 0 0; text-align: center; font-size: 0.85rem; font-weight: normal; color: var(--secondary); }
+.blk-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.1rem; font-family: var(--blk-mono); font-size: 0.78rem; }
+.blk-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.blk-key svg { width: 28px; height: 10px; overflow: visible; }
+.blk-cap { display: block; margin-top: 0.35rem; }
+/* The iframe shortcode's caption, matched to the diagram and map captions (PaperMod's default is 16px bold). */
+.md-content figure.iframe > figcaption { margin: 0.6rem 0 0; text-align: center; font-size: 0.85rem; font-weight: normal; color: var(--secondary); }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250" role="img" class="viz-root" aria-label="Power at idle, one core and all cores busy: the old box 28.3, 52 and 99 W; the mini PC 8.6, 21 and 28 W">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="250" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">A third of the power, at every load</text>
+<text class="t2" x="12" y="44">Watts on the same power strip. Orange: the</text>
+<text class="t2" x="12" y="60">old box. Blue: the mini PC.</text>
+<text class="lab" x="96" y="100" text-anchor="end">Idle</text>
+<rect x="104.0" y="80" width="61.1" height="16" rx="3" fill="var(--b)"/><text class="note" x="170.1" y="92">28.3 W</text>
+<rect x="104.0" y="100" width="18.6" height="16" rx="3" fill="var(--a)"/><text class="note" x="127.6" y="112">8.6 W</text>
+<text class="lab" x="96" y="156" text-anchor="end">One core busy</text>
+<rect x="104.0" y="136" width="112.3" height="16" rx="3" fill="var(--b)"/><text class="note" x="221.3" y="148">52 W</text>
+<rect x="104.0" y="156" width="45.4" height="16" rx="3" fill="var(--a)"/><text class="note" x="154.4" y="168">21 W</text>
+<text class="lab" x="96" y="212" text-anchor="end">All cores busy</text>
+<rect x="104.0" y="192" width="213.8" height="16" rx="3" fill="var(--b)"/><text class="note" x="322.8" y="204">99 W</text>
+<rect x="104.0" y="212" width="60.5" height="16" rx="3" fill="var(--a)"/><text class="note" x="169.5" y="224">28 W</text>
+</svg>

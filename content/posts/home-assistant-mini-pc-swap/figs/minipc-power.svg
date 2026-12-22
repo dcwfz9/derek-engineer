@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img" class="viz-root" aria-label="Hourly power of the Home Assistant box, Dec 1 to 8: the old box about 28 W, the mini PC about 8.5 W after the swap on Dec 5">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="270" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">28 W to 8.5 W, around the clock</text>
+<text class="t2" x="12" y="44">Hourly power of the Home Assistant box,</text>
+<text class="t2" x="12" y="60">from the power strip it's plugged into.</text>
+<line x1="40" y1="246.0" x2="348" y2="246.0" stroke="var(--grid)"/><text class="tick" x="35" y="250.0" text-anchor="end">0 W</text>
+<line x1="40" y1="199.7" x2="348" y2="199.7" stroke="var(--grid)"/><text class="tick" x="35" y="203.7" text-anchor="end">10 W</text>
+<line x1="40" y1="153.4" x2="348" y2="153.4" stroke="var(--grid)"/><text class="tick" x="35" y="157.4" text-anchor="end">20 W</text>
+<line x1="40" y1="107.1" x2="348" y2="107.1" stroke="var(--grid)"/><text class="tick" x="35" y="111.1" text-anchor="end">30 W</text>
+<text class="tick" x="82.2" y="261" text-anchor="middle">Dec 2</text>
+<text class="tick" x="166.7" y="261" text-anchor="middle">Dec 4</text>
+<text class="tick" x="251.2" y="261" text-anchor="middle">Dec 6</text>
+<text class="tick" x="335.7" y="261" text-anchor="middle">Dec 8</text>
+<line x1="233.2" y1="78" x2="233.2" y2="246" stroke="var(--muted)" stroke-dasharray="3 3"/>
+<text class="note" x="237.2" y="88">swap, Dec 5</text>
+<polyline fill="none" stroke="var(--b)" stroke-width="2" points="40.0,115.8 41.8,114.6 43.5,115.7 45.3,116.5 47.0,115.9 48.8,115.2 50.6,116.1 52.3,116.8 54.1,115.9 55.8,115.9 57.6,115.8 59.4,116.3 61.1,116.3 62.9,114.6 64.6,114.7 66.4,115.7 68.2,116.1 69.9,114.7 71.7,115.0 73.4,114.9 75.2,116.3 77.0,115.7 78.7,115.6 80.5,116.4 82.2,115.9 84.0,115.1 85.8,114.5 87.5,115.7 89.3,115.8 91.0,114.5 92.8,115.5 94.6,115.5 96.3,115.0 98.1,115.8 99.8,117.1 101.6,116.6 103.4,115.1 105.1,114.8 106.9,114.7 108.6,115.9 110.4,116.2 112.2,115.8 113.9,113.9 115.7,115.5 117.4,115.8 119.2,110.8 121.0,115.7 122.7,115.7 124.5,115.0 126.2,116.2 128.0,115.5 129.8,115.7 131.5,114.6 133.3,112.0 135.0,115.3 136.8,115.3 138.6,114.6 140.3,115.6 142.1,115.1 143.8,116.0 145.6,114.1 147.4,115.2 149.1,115.8 150.9,114.7 152.6,112.6 154.4,115.7 156.2,115.7 157.9,114.4 159.7,115.3 161.4,114.9 163.2,114.7 165.0,114.8 166.7,115.1 168.5,115.2 170.2,114.2 172.0,115.1 173.8,116.5 175.5,112.7 177.3,116.1 179.0,115.5 180.8,115.6 182.6,114.2 184.3,113.7 186.1,111.3 187.8,111.3 189.6,112.3 191.4,115.3 193.1,114.6 194.9,114.8 196.6,115.4 198.4,116.4 200.2,115.4 201.9,114.9 203.7,116.1 205.4,114.4 207.2,115.1 209.0,110.0 210.7,114.0 212.5,112.9 214.2,115.4 216.0,115.6 217.8,115.7 219.5,114.9 221.3,111.3 223.0,114.1 224.8,111.5 226.6,114.1 228.3,112.9 230.1,115.9 231.8,145.5"/>
+<polyline fill="none" stroke="var(--a)" stroke-width="2" points="233.6,208.0 235.4,206.6 237.1,207.0 238.9,206.4 240.6,206.3 242.4,206.2 244.2,205.9 245.9,206.6 247.7,206.5 249.4,205.6 251.2,205.7 253.0,206.2 254.7,205.9 256.5,206.2 258.2,206.1 260.0,206.1 261.8,205.9 263.5,205.8 265.3,206.2 267.0,206.4 268.8,206.4 270.6,206.3 272.3,206.3 274.1,207.3 275.8,207.7 277.6,207.6 279.4,207.2 281.1,207.3 282.9,207.5 284.6,207.0 286.4,206.9 288.2,207.0 289.9,207.1 291.7,205.9 293.4,207.4 295.2,207.0 297.0,207.4 298.7,207.3 300.5,207.2 302.2,207.2 304.0,207.0 305.8,207.2 307.5,207.2 309.3,207.8 311.0,207.9 312.8,208.0 314.6,207.5 316.3,208.0 318.1,207.8 319.8,207.6 321.6,207.4 323.4,208.0 325.1,218.8 326.9,201.2 328.6,201.5 330.4,197.6 332.2,201.1 333.9,201.6 335.7,203.4 337.4,202.6 339.2,203.6 341.0,203.1 342.7,203.0 344.5,203.0 346.2,203.1 348.0,202.8"/>
+<text class="lab" x="136.8" y="105.0" text-anchor="middle" style="fill:var(--b)">old box, 28.3 W</text>
+<text class="lab" x="291.7" y="196.7" text-anchor="middle" style="fill:var(--a)">mini PC, 8.5 W</text>
+</svg>

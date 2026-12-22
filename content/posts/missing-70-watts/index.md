@@ -57,7 +57,7 @@ I switched both off around midnight on December 9, and the next three nights cam
 
 *Dollars a year at the $0.335 a kWh PG&E has averaged me, before taxes.*
 
-The same hunt turned up a second always-on load: the Home Assistant box I'd built years ago from parts I already had. It felt free until I measured it, so I spent $259 on a used mini PC that saves about $58 a year, a story for its own post. Two fans I'd forgotten about cost more than three times that, and the fix was a switch.
+The same hunt turned up a second always-on load: the Home Assistant box I'd built years ago from parts I already had. It felt free until I measured it, so I spent $259 on a used mini PC that saves about $58 a year, a story for [its own post](/posts/home-assistant-mini-pc-swap/). Two fans I'd forgotten about cost more than three times that, and the fix was a switch.
 
 I'd like the nights under 200 W and to know where every watt goes, so next I put a meter on everything I could.
 

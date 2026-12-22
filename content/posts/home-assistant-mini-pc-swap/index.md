@@ -1,6 +1,6 @@
 ---
 title: "Moving Home Assistant to a Used Mini PC: A Third of the Power, Faster at Everything"
-date: 2026-12-22
+date: 2026-12-10
 draft: false
 tags: ["home-assistant", "home-lab", "hardware-in-the-loop"]
 description: "Home Assistant ran on a 2011 desktop I'd built from spare parts. A used $259 mini PC idles at 8.6 W instead of 28 W and beat it on every test I ran."

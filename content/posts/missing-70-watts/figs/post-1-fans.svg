@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 236" width="360" height="236" role="img" class="viz-root" aria-label="The two fans drew 24 W and 46 W, 70 W together, against a 68.5 W step in the floor (95% range 51 to 78 W)">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="236" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">Two fans, one step</text>
+<text class="t2" x="12" y="44">Watts, as I'd left them, on a Kill A Watt.</text>
+<line x1="100.0" y1="70" x2="100.0" y2="168" stroke="var(--grid)"/><text class="tick" x="100.0" y="184" text-anchor="middle">0 W</text>
+<line x1="176.7" y1="70" x2="176.7" y2="168" stroke="var(--grid)"/><text class="tick" x="176.7" y="184" text-anchor="middle">30 W</text>
+<line x1="253.3" y1="70" x2="253.3" y2="168" stroke="var(--grid)"/><text class="tick" x="253.3" y="184" text-anchor="middle">60 W</text>
+<line x1="330.0" y1="70" x2="330.0" y2="168" stroke="var(--grid)"/><text class="tick" x="330.0" y="184" text-anchor="middle">90 W</text>
+<text class="lab" x="90" y="103" text-anchor="end">The two fans</text>
+<rect x="100.0" y="86" width="60.3" height="26" rx="3" fill="var(--a)"/>
+<rect x="162.3" y="86" width="116.6" height="26" rx="3" fill="var(--a)" fill-opacity="0.55"/>
+<text class="note" x="130.7" y="103" text-anchor="middle" style="fill:#fff;stroke:none">24</text>
+<text class="note" x="220.1" y="103" text-anchor="middle" style="fill:#fff;stroke:none">46</text>
+<text class="note" x="284.9" y="103">70 W</text>
+<text class="lab" x="90" y="149" text-anchor="end">The step</text>
+<rect x="100.0" y="132" width="175.1" height="26" rx="3" fill="var(--b)"/>
+<line x1="230.3" y1="145.0" x2="299.3" y2="145.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="230.3" y1="138" x2="230.3" y2="152" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="299.3" y1="138" x2="299.3" y2="152" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="note" x="305.3" y="149">68.5 W</text>
+<text class="note" x="12" y="206">Fridge fan 24 W on Silent Night; floor fan 46 W as left.</text>
+<text class="note" x="12" y="222">Whisker: the step's 95% range, 51 to 78 W.</text>
+</svg>

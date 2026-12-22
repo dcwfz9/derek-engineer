@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" width="360" height="200" role="img" class="viz-root" aria-label="Dollars a year: the mini PC saves $58 and cost $259; the two forgotten fans cost $205 and cost nothing to fix">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="200" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">Dollars a year</text>
+<text class="t2" x="12" y="44">At the $0.335 a kWh PG&amp;E has averaged me.</text>
+<text class="lab" x="102" y="97" text-anchor="end">Mini PC saves</text>
+<rect x="112.0" y="80" width="55.9" height="26" rx="3" fill="var(--a)"/>
+<text class="lab" x="173.9" y="97">$58</text>
+<text class="note" x="112" y="122">cost me $259</text>
+<text class="lab" x="102" y="153" text-anchor="end">Two fans cost</text>
+<rect x="112.0" y="136" width="197.5" height="26" rx="3" fill="var(--b)"/>
+<text class="lab" x="315.5" y="153">$205</text>
+<text class="note" x="112" y="178">cost to fix: $0</text>
+</svg>

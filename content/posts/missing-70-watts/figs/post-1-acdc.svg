@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" width="360" height="230" role="img" class="viz-root" aria-label="Lowest versus highest setting on a Kill A Watt: the AC Rowenta drops only to 24 W of 45.6 W, the DC Vornado to 5.4 W of 47.8 W">
+<style>
+.viz-root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --edge:#c3c2b7;
+  --sys:#6250d6; --nvs:#1baf7a; --a:#2a78d6; --b:#eb6834; --band:#1baf7a; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { .viz-root { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#9a9890; --grid:#2c2c2a;
+  --edge:#383835; --sys:#9085e9; --nvs:#199e70; --a:#3987e5; --b:#d95926; --band:#199e70; } }
+.t1 { font-size:16px; font-weight:600; fill:var(--ink); } .t2 { font-size:12px; fill:var(--ink2); }
+.lab { font-size:12px; font-weight:600; fill:var(--ink); } .note { font-size:11px; fill:var(--ink2); }
+.lab, .note { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.tick { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; } .leg { font-size:11px; fill:var(--ink2); }
+</style>
+<rect width="360" height="230" fill="var(--surface)"/>
+<text class="t1" x="12" y="24">Low isn't low on an AC fan</text>
+<text class="t2" x="12" y="44">Kill A Watt, lowest and highest setting.</text>
+<text class="lab" x="108" y="107" text-anchor="end">Rowenta, AC</text>
+<rect x="118.0" y="82" width="145.9" height="16" rx="3" fill="var(--b)" fill-opacity="0.3"/>
+<text class="note" x="269.9" y="94">45.6 W high</text>
+<rect x="118.0" y="102" width="76.8" height="16" rx="3" fill="var(--b)"/>
+<text class="note" x="200.8" y="114">24 W low (53%)</text>
+<text class="lab" x="108" y="177" text-anchor="end">Vornado, DC</text>
+<rect x="118.0" y="152" width="153.0" height="16" rx="3" fill="var(--a)" fill-opacity="0.3"/>
+<text class="note" x="277.0" y="164">47.8 W high</text>
+<rect x="118.0" y="172" width="17.3" height="16" rx="3" fill="var(--a)"/>
+<text class="note" x="141.3" y="184">5.4 W low (11%)</text>
+</svg>
